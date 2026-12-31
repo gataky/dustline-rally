@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Dustline Rally (Copy)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Saira+Extra+Condensed:ital,wght@0,600;0,800;0,900&family=Silkscreen&display=swap">
+<!-- CSS --><link rel="stylesheet" href="src/style.css"><!-- /CSS -->
+<div id="stage">
+  <canvas id="game"></canvas>
+  <div id="hud" hidden>
+    <div id="h-prog"><i></i></div>
+    <div id="h-tl" class="hbox"><div class="pix" style="color:var(--mute)" id="h-ss">SS1</div><div id="h-time">0:00.00</div><div id="h-delta" hidden></div></div>
+    <div id="h-tr" class="hbox"><div id="h-speed">0</div><div class="pix u"><span id="h-gear">1</span><span id="h-unit">km/h</span></div></div>
+    <button id="h-pause" aria-label="Pause"><i></i></button>
+    <button id="h-reset">Reset</button>
+    <canvas id="h-map" width="84" height="84"></canvas>
+    <div id="h-notes"></div>
+    <div id="h-count" hidden></div>
+    <div id="h-wrong" hidden>Wrong way</div>
+    <div id="h-surf" class="pix" hidden></div>
+    <div id="touch" hidden>
+      <button class="tb" id="t-left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8z" fill="currentColor"/></svg></button>
+      <button class="tb" id="t-right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M9 4l9 8-9 8z" fill="currentColor"/></svg></button>
+      <button class="tb" id="t-brake" aria-label="Brake"><span>Brake</span></button>
+      <button class="tb" id="t-gas" aria-label="Accelerate"><span>Gas</span></button>
+      <button class="tb" id="t-hb" aria-label="Handbrake"><span>Hand<br>brake</span></button>
+    </div>
+  </div>
+  <div id="ui"></div>
+  <div id="loading" hidden><div class="pix ss" id="l-ss"></div><h2 id="l-name"></h2><p id="l-blurb"></p><div class="lbar"><i id="l-bar"></i></div><div class="pix lt" id="l-text"></div></div>
+  <div id="toast"></div>
+</div>
+<!-- JS -->
+<script src="src/00_util.js"></script>
+<script src="src/10_vox.js"></script>
+<script src="src/11_cars.js"></script>
+<script src="src/12_stack.js"></script>
+<script src="src/13_models.js"></script>
+<script src="src/20_tracks.js"></script>
+<script src="src/21_scripts.js"></script>
+<script src="src/22_countries.js"></script>
+<script src="src/23_pars.js"></script>
+<script src="src/30_world.js"></script>
+<script src="src/40_sim.js"></script>
+<script src="src/50_render.js"></script>
+<script src="src/60_audio.js"></script>
+<script src="src/61_voice.js"></script>
+<script src="src/65_career.js"></script>
+<script src="src/70_ui.js"></script>
+<script src="src/90_main.js"></script>
+<script src="src/95_cover.js"></script>
+<script src="src/99_gallery.js"></script>
+<!-- /JS -->
+
+</body></html>
