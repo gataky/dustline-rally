@@ -1,8 +1,23 @@
 # Dustline Rally
 
-Open `index.html` in a browser to play. Edit a file in `src/`, then refresh to see the change.
+## Play
 
-`node build.mjs` joins everything into one shareable page, `dist/dustline-rally.html`.
+```sh
+git clone git@github.com:gataky/dustline-rally.git
+cd dustline-rally
+```
+
+Open `index.html` in a browser. There is nothing to install or build.
+
+## Develop
+
+Edit a file in `src/`, then refresh to see the change.
+
+## Build
+
+`node build.mjs` joins everything into one shareable page, `dist/dustline-rally.html`. It needs Node.js but no packages. `dist/` is generated, so it is not in git.
+
+## Where things are
 
 | To change | Edit |
 | --- | --- |
@@ -19,6 +34,8 @@ Open `index.html` in a browser to play. Edit a file in `src/`, then refresh to s
 | Prize money, medals, unlocks, saving | `src/65_career.js` |
 | Menus and controls | `src/70_ui.js` |
 | Look of the menus and HUD | `src/style.css` |
+
+## Notes
 
 A new script needs a `<script>` line in `index.html`, in load order.
 Progress is saved in the browser, separately from the online version.
