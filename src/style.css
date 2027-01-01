@@ -72,6 +72,18 @@ button:focus-visible,.swatch:focus-visible{outline:3px solid var(--sun);outline-
 .dots{display:flex;gap:4px}.dots i{width:13px;height:13px;border-radius:50%;background:rgba(0,0,0,.14);border:2px solid rgba(0,0,0,.25);box-sizing:border-box}
 .dots i.m1{background:var(--bronze);border-color:#8a5a2c}.dots i.m2{background:#aeb6c2;border-color:#5d6570}.dots i.m3{background:var(--gold);border-color:#a8841a}.dots i.m0{background:#15171c;border-color:#15171c}
 
+/* seasons */
+.seas{display:flex;gap:10px;align-items:stretch}
+.seas .back{height:auto;min-height:52px}.seas .back[disabled]{opacity:.3;pointer-events:none}
+.seas .panel{flex:1;min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;padding:10px 14px;text-align:left}
+.seas b{font-family:var(--disp);font-weight:900;font-size:30px;line-height:1;text-transform:uppercase}
+.seas span{font-weight:600;font-size:14px;color:var(--mute)}.seas .all{margin-left:auto;color:var(--sun)}
+.btn.stack{flex-direction:column;gap:3px}
+.dlg .lbar{height:10px;background:rgba(255,255,255,.1)}.dlg .lbar i{display:block;height:100%;width:0;background:var(--hot)}
+
+/* developer panel */
+.devs{flex-wrap:wrap}.devs>div:first-child{flex:1 1 100%}.devs .acts{width:100%}.set .btn.sm{flex:none}.devs .acts .btn{flex:1 1 auto}
+
 /* rally detail */
 .rhead{overflow:hidden}.rhead .band{height:10px;display:flex}.rhead .band i{flex:1}
 .rhead .in{padding:10px 16px 14px;display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}

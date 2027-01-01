@@ -7,7 +7,7 @@ const RALLY_PAY = [3000, 2200, 1600, 1100, 800, 400, 200, 100];
 const UNLOCK_POS = 5;
 function defaultSave() {
   return {
-    v: 1, credits: 0, owned: { pikku: 1 }, car: 'pikku', paint: {}, best: {}, paidMedal: {}, paidRally: {}, seen: {}, scoreV: 3, open: 0,
+    v: 1, credits: 0, owned: { pikku: 1 }, car: 'pikku', paint: {}, best: {}, paidMedal: {}, paidRally: {}, seen: {}, scoreV: 3, open: 0, seasons: [],
     set: { vol: 0.8, music: 1, voice: 1, notes: 1, cam: 'fixed', camV: 2, auto: null, vib: 1, gfx: 1, mph: 0, ghost: 1, steer: 'buttons', assist: 1 },
     stats: { runs: 0, dist: 0, air: 0, hits: 0, time: 0 }, stamp: 0,
   };
@@ -25,21 +25,33 @@ const Save = {
     const d = defaultSave();
     for (const k in o) if (k === 'set' || k === 'stats') Object.assign(d[k], o[k]); else d[k] = o[k];
     if (!d.set.camV) { d.set.camV = 2; d.set.cam = 'fixed'; } // version 3 made the fixed view the default
-    this.d = d;
+    this.d = d; Seasons.sync(d.seasons);
     if (!(o.scoreV >= 3)) { // version 9 changed the handling: old times no longer compare, so they are cleared. Open rallies, cars and credits stay.
       let open = d.open || 0;
-      try { for (let ci = 1; ci < COUNTRIES.length && unlocked(ci); ci++) open = Math.max(open, ci); } catch (e) { /* keep what we have */ }
+      try { for (let ci = 1; ci < COUNTRIES.length && unlocked(ci, Seasons.list[0]); ci++) open = Math.max(open, ci); } catch (e) { /* keep what we have */ }
       d.open = open; d.best = {}; d.scoreV = 3;
       try { for (const s of STAGES) localStorage.removeItem(GHOST_KEY + s.id); localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } catch (e) { /* ignore */ }
     }
   },
   store() {
     this.d.stamp = Date.now();
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.d)); this.ok = true; } catch (e) { this.ok = false; }
+    try { this.put(SAVE_KEY, JSON.stringify(this.d)); this.ok = true; } catch (e) { this.ok = false; }
     if (this.cloud) this.cloud.push();
   },
+  // write to the browser's storage; when it is full, drop ghosts from the oldest season on until it fits
+  put(key, text) {
+    for (;;) {
+      try { localStorage.setItem(key, text); return; } catch (e) {
+        if (!e || (e.name !== 'QuotaExceededError' && e.name !== 'NS_ERROR_DOM_QUOTA_REACHED')) throw e;
+        let old = null;
+        for (const sn of Seasons.list) { old = sn.stages.find((s) => GHOST_KEY + s.id !== key && localStorage.getItem(GHOST_KEY + s.id) !== null); if (old) break; }
+        if (!old) throw e;
+        localStorage.removeItem(GHOST_KEY + old.id);
+      }
+    }
+  },
   ghost(id) { try { const s = localStorage.getItem(GHOST_KEY + id); return s ? JSON.parse(s) : null; } catch (e) { return null; } },
-  setGhost(id, g) { try { localStorage.setItem(GHOST_KEY + id, JSON.stringify(g)); } catch (e) { /* storage full or blocked: the ghost is a nicety */ } },
+  setGhost(id, g) { try { this.put(GHOST_KEY + id, JSON.stringify(g)); } catch (e) { /* storage full or blocked: the ghost is a nicety */ } },
   // optional account save: each player's own private document, when the page is granted a database
   async initCloud(onPull) {
     try {
@@ -68,12 +80,12 @@ const Save = {
   },
   reset() {
     const set = this.d.set;
-    try { for (const s of STAGES) localStorage.removeItem(GHOST_KEY + s.id); } catch (e) { /* ignore */ }
-    this.d = defaultSave(); this.d.set = set; this.store();
+    try { for (const sn of Seasons.list) for (const s of sn.stages) localStorage.removeItem(GHOST_KEY + s.id); } catch (e) { /* ignore */ }
+    this.d = defaultSave(); Seasons.sync([]); this.d.set = set; this.store();
   },
 };
 
-function parOf(stage) { return (typeof PARS !== 'undefined' && PARS[stage.id]) || stage_lenGuess(stage); }
+function parOf(stage) { return stage.par || (typeof PARS !== 'undefined' && PARS[stage.id]) || stage_lenGuess(stage); }
 function stage_lenGuess(stage) { return 60; }
 function medalTimes(stage) { const p = parOf(stage); return [p * 1.4, p * 1.2, p * 1.07]; } // bronze, silver, gold
 function medalFor(stage, t) { const m = medalTimes(stage); return t <= m[2] ? 3 : t <= m[1] ? 2 : t <= m[0] ? 1 : 0; }
@@ -82,7 +94,7 @@ function rivalTime(stage, ri) {
   const wob = (hashf(ri * 7 + 1, stage.no * 13 + 5, 99) - 0.5) * 0.05;
   // every driver has a home rally
   const home = r.flag === stage.country.id ? -0.025 : 0;
-  return p * (r.pace + wob + home);
+  return p * (r.pace + wob + home) * stage.season.pace;
 }
 function stageBoard(stage, myT) {
   const rows = RIVALS.map((r, i) => ({ name: r.name, flag: r.flag, t: rivalTime(stage, i) }));
@@ -91,60 +103,65 @@ function stageBoard(stage, myT) {
   rows.forEach((r, i) => { r.pos = i + 1; r.gap = r.t - rows[0].t; });
   return rows;
 }
+// the functions below look at one season: the one on screen unless told otherwise
+const stagesOf = (country, sn) => (sn || Seasons.cur).rallies[COUNTRIES.indexOf(country)];
 // classification over the stages of a rally the player has finished
-function rallyBoard(country) {
-  const best = Save.d.best, done = country.stages.filter(s => best[s.id]);
+function rallyBoard(country, sn) {
+  const best = Save.d.best, stages = stagesOf(country, sn), done = stages.filter(s => best[s.id]);
   if (!done.length) return null;
   const rows = RIVALS.map((r, i) => ({ name: r.name, flag: r.flag, t: done.reduce((a, s) => a + rivalTime(s, i), 0) }));
   rows.push({ name: 'You', you: true, t: done.reduce((a, s) => a + best[s.id].t, 0) });
   rows.sort((a, b) => a.t - b.t);
   rows.forEach((r, i) => { r.pos = i + 1; r.gap = r.t - rows[0].t; });
-  return { rows, complete: done.length === country.stages.length, done: done.length, pos: rows.find(r => r.you).pos };
+  return { rows, complete: done.length === stages.length, done: done.length, pos: rows.find(r => r.you).pos };
 }
-function rallyPos(country) { const b = rallyBoard(country); return b && b.complete ? b.pos : 0; }
-function unlocked(ci) { if (ci === 0 || ci <= (Save.d.open || 0)) return true; const p = rallyPos(COUNTRIES[ci - 1]); return p > 0 && p <= UNLOCK_POS; }
-function seasonBoard() {
+function rallyPos(country, sn) { const b = rallyBoard(country, sn); return b && b.complete ? b.pos : 0; }
+function unlocked(ci, sn) { sn = sn || Seasons.cur; if (ci === 0 || (sn.n === 1 && ci <= (Save.d.open || 0))) return true; const p = rallyPos(COUNTRIES[ci - 1], sn); return p > 0 && p <= UNLOCK_POS; }
+function seasonBoard(sn) {
   const pts = {}; RIVALS.forEach(r => pts[r.name] = 0); pts.You = 0;
   let rallies = 0;
-  for (const c of COUNTRIES) { const b = rallyBoard(c); if (!b || !b.complete) continue; rallies++; b.rows.forEach(r => pts[r.name] += POINTS[r.pos - 1] || 0); }
+  for (const c of COUNTRIES) { const b = rallyBoard(c, sn); if (!b || !b.complete) continue; rallies++; b.rows.forEach(r => pts[r.name] += POINTS[r.pos - 1] || 0); }
   const rows = Object.keys(pts).map(n => ({ name: n, you: n === 'You', pts: pts[n], flag: (RIVALS.find(r => r.name === n) || {}).flag }));
   rows.sort((a, b) => b.pts - a.pts || (a.you ? -1 : 1));
   rows.forEach((r, i) => r.pos = i + 1);
   return { rows, rallies, pos: rows.find(r => r.you).pos, complete: rallies === COUNTRIES.length };
 }
 function nextStage() {
-  for (let ci = 0; ci < COUNTRIES.length; ci++) { if (!unlocked(ci)) break; for (const s of COUNTRIES[ci].stages) if (!Save.d.best[s.id]) return s; }
+  for (let ci = 0; ci < COUNTRIES.length; ci++) { if (!unlocked(ci)) break; for (const s of stagesOf(COUNTRIES[ci])) if (!Save.d.best[s.id]) return s; }
   // everything driven: point at the weakest rally the player can still improve
   let worst = null, wp = 0;
   for (let ci = 0; ci < COUNTRIES.length; ci++) { if (!unlocked(ci)) break; const p = rallyPos(COUNTRIES[ci]); if (p > wp) { wp = p; worst = COUNTRIES[ci]; } }
-  return (worst || COUNTRIES[0]).stages[0];
+  return stagesOf(worst || COUNTRIES[0])[0];
 }
-function medalCount() { let n = 0, g = 0; for (const s of STAGES) { const b = Save.d.best[s.id]; if (b && b.medal) { n++; if (b.medal === 3) g++; } } return { n, g }; }
+function medalCount(sn) { let n = 0, g = 0, drove = 0; for (const s of (sn || Seasons.cur).stages) { const b = Save.d.best[s.id]; if (b) drove++; if (b && b.medal) { n++; if (b.medal === 3) g++; } } return { n, g, drove }; }
 
+// where the prize already paid for a rally is noted
+const rallyKey = (c, sn) => (sn.n === 1 ? c.id : sn.key + '-' + c.id);
 // bank a finished run; returns what changed, for the results screen
 function bankRun(run) {
-  const stage = run.W.stage, c = stage.country, d = Save.d, t = run.finishT;
+  const stage = run.W.stage, c = stage.country, sn = stage.season, d = Save.d, t = run.finishT;
+  const payKey = rallyKey(c, sn);
   const prev = d.best[stage.id] || null;
-  const posBefore = rallyPos(c), seasonBefore = seasonBoard();
+  const posBefore = rallyPos(c, sn), seasonBefore = seasonBoard(sn);
   const out = { t, prev: prev ? prev.t : null, newBest: !prev || t < prev.t, medal: medalFor(stage, t), pay: [], credits: 0, unlockedNext: false };
   const add = (label, n) => { if (n > 0) { out.pay.push([label, n]); out.credits += n; } };
   add('Stage finished', 150);
   if (run.hits === 0 && run.resets === 0) add('Clean run', 100);
   const paid = d.paidMedal[stage.id] || 0;
   if (out.medal > paid) { add(MEDAL_NAMES[out.medal] + ' medal', MEDAL_PAY[out.medal] - MEDAL_PAY[paid]); d.paidMedal[stage.id] = out.medal; }
-  const nextWasOpen = unlocked(stage.ci + 1);
+  const nextWasOpen = stage.ci + 1 < COUNTRIES.length && unlocked(stage.ci + 1, sn);
   if (out.newBest) {
     d.best[stage.id] = { t, splits: run.splitT.slice(), medal: Math.max(out.medal, prev ? prev.medal : 0), car: run.car.spec.id };
     Save.setGhost(stage.id, { data: packGhost(run.rec), car: run.car.spec.id, paint: d.paint[run.car.spec.id] || 0, t });
   } else if (out.medal > prev.medal) prev.medal = out.medal;
-  const posAfter = rallyPos(c);
+  const posAfter = rallyPos(c, sn);
   out.rallyPos = posAfter; out.rallyDone = posAfter > 0; out.rallyJust = posAfter > 0 && posBefore === 0;
   if (posAfter > 0) {
-    const paidR = d.paidRally[c.id] || 9;
-    if (posAfter < paidR) { add(c.rally + ' P' + posAfter, RALLY_PAY[posAfter - 1] - (paidR <= 8 ? RALLY_PAY[paidR - 1] : 0)); d.paidRally[c.id] = posAfter; }
+    const paidR = d.paidRally[payKey] || 9;
+    if (posAfter < paidR) { add(c.rally + ' P' + posAfter, RALLY_PAY[posAfter - 1] - (paidR <= 8 ? RALLY_PAY[paidR - 1] : 0)); d.paidRally[payKey] = posAfter; }
   }
-  out.unlockedNext = !nextWasOpen && stage.ci + 1 < COUNTRIES.length && unlocked(stage.ci + 1);
-  const sb = seasonBoard();
+  out.unlockedNext = !nextWasOpen && stage.ci + 1 < COUNTRIES.length && unlocked(stage.ci + 1, sn);
+  const sb = seasonBoard(sn);
   out.champion = sb.complete && sb.pos === 1 && !(seasonBefore.complete && seasonBefore.pos === 1);
   out.seasonDone = sb.complete && !seasonBefore.complete;
   d.credits += out.credits;
@@ -154,4 +171,3 @@ function bankRun(run) {
   out.stagePos = out.board.find(r => r.you).pos;
   return out;
 }
-

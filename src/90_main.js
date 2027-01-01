@@ -143,7 +143,7 @@ window.__dbg = {
       stepRun(run, inp, null); n++;
       if (run.state === 'run' && run.car.speed < 4) { if (++stuck > 360) { resetCar(run, 0); stuck = 0; } } else stuck = 0;
     }
-    return { t: run.finishT, par: PARS[stageId], ratio: +(run.finishT / PARS[stageId]).toFixed(2), hits: run.hits, resets: run.resets, done: run.state === 'done' };
+    const par = parOf(STAGE_BY_ID[stageId]); return { t: run.finishT, par, ratio: +(run.finishT / par).toFixed(2), hits: run.hits, resets: run.resets, done: run.state === 'done' };
   },
   botTime, botDrive, stepRun, STAGES, CARS, cam, V,
   prof: { render: () => renderFrame(G, 0.016), step: () => { for (let i = 0; i < 2; i++) stepRun(G.run, G.input, FX); }, hud: () => UI.hud(G, 0.016) },
