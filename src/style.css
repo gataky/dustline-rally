@@ -186,6 +186,7 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 .rtime{padding:14px 18px 16px}
 .rtime .pix{color:#55585f}
 .rtime .big{font-family:var(--disp);font-weight:900;font-size:clamp(64px,17vw,104px);line-height:.85;font-variant-numeric:tabular-nums;margin-top:4px}
+.rtime .gap{margin:10px 0 0;font-weight:700;font-size:15px;color:#3d4047}
 .rtime .sub{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;font-weight:700;font-size:16px}
 .chip{font-family:var(--disp);font-weight:800;font-size:20px;line-height:1;padding:4px 9px 5px;border-radius:2px;background:#15171c;color:var(--paper);text-transform:uppercase;display:inline-flex;gap:6px;align-items:center}
 .chip.good{background:var(--good);color:#06240f}.chip.bad{background:var(--bad);color:#2a0606}.chip.gold{background:var(--gold);color:#2a1f00}.chip.silver{background:var(--silver);color:#1a1d21}.chip.bronze{background:var(--bronze);color:#241304}
