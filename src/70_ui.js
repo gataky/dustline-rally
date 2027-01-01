@@ -87,7 +87,7 @@ const UI = (() => {
       const ns = nextStage(), mc = medalCount(), drove = mc.drove, fresh = Seasons.canStart(), won = fresh && seasonBoard(Seasons.latest()).pos === 1;
       return '<section class="screen clear" id="s-title"><div class="logo"><h1>Dustline</h1><div class="dust"><i></i><i></i><i></i><i></i><span class="plate">RALLY</span></div>' +
         '<p>Seven countries, twenty-one stages, six cars. Every tree, house and car is a stack of flat pixel slices.</p></div>' +
-        '<div class="tmenu">' + (won ? startSeason('go') : '') + '<button class="btn' + (won ? '' : ' go') + '" data-a="drive" data-v="' + ns.id + '">' + (drove ? 'Continue' : 'Start rally') + '<small>' + seasonTag(ns.season) + 'SS' + (ns.si + 1) + ' ' + ns.name + ' · ' + ns.country.name + '</small></button>' + (fresh && !won ? startSeason('sm stack') : '') +
+        '<div class="tmenu">' + (App.update ? '<button class="btn sm upd" data-a="update">Update ready<small>Tap to switch to the new version</small></button>' : '') + (won ? startSeason('go') : '') + '<button class="btn' + (won ? '' : ' go') + '" data-a="drive" data-v="' + ns.id + '">' + (drove ? 'Continue' : 'Start rally') + '<small>' + seasonTag(ns.season) + 'SS' + (ns.si + 1) + ' ' + ns.name + ' · ' + ns.country.name + '</small></button>' + (fresh && !won ? startSeason('sm stack') : '') +
         '<div class="row"><button class="btn sm" data-a="rallies">Rallies</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="settings">Settings</button>' + (Dev.on ? '<button class="btn sm" data-a="devopen">Dev</button>' : '') + '</div>' +
         '<div class="row"><button class="btn sm" data-a="daily">Daily stage</button><button class="btn sm" data-a="tracks">My tracks</button></div>' +
         '<div class="tstat"><span><b>' + drove + '</b>/21 stages</span><span><b>' + mc.n + '</b> medals</span><span><b>' + fmtCr(Save.d.credits) + '</b> credits</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div></div></section>';
@@ -158,7 +158,7 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Shadows</b><span>Turn off if the game runs slowly</span></div>' + seg('gfx', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Full screen</b></div><button class="btn sm" data-a="full">Toggle</button></div>' +
         (settingsFrom === 'pause' ? '' : '<div class="panel opt"><div><b>Erase progress</b><span>' + (confirmReset ? 'This deletes every season, track, time, medal, car and credit.' : 'Start the championship again from nothing') + '</span></div>' + (confirmReset ? '<button class="btn sm" data-a="noerase">Keep</button><button class="btn sm" style="background:var(--bad);border-color:var(--bad);color:#2a0606" data-a="erase">Erase</button>' : '<button class="btn sm" data-a="askerase">Erase</button>') + '</div>') +
-        '<p class="note" style="padding:6px 14px">Progress saves in this browser after every stage' + (Save.cloud && Save.cloud.on ? ', and to your Claude account so other devices can pick it up.' : '.') + '</p></div></div></section>';
+        '<p class="note" style="padding:6px 14px">Progress saves in this browser after every stage' + (Save.cloud && Save.cloud.on ? ', and to your Claude account so other devices can pick it up.' : '.') + (App.version ? '<br>Version ' + App.version + (App.offline ? ', ready to play offline.' : '.') : '') + '</p></div></div></section>';
     },
     help(stageId) {
       const auto = set().auto == null ? touchMode : !!set().auto;

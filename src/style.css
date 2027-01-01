@@ -81,6 +81,9 @@ button:focus-visible,.swatch:focus-visible{outline:3px solid var(--sun);outline-
 .btn.stack{flex-direction:column;gap:3px}
 .dlg .lbar{height:10px;background:rgba(255,255,255,.1)}.dlg .lbar i{display:block;height:100%;width:0;background:var(--hot)}
 
+/* a new version is waiting */
+.btn.upd{background:var(--sun);border-color:var(--sun);color:#221a00}
+
 /* tracks */
 .stg{flex-wrap:wrap}.stg .mid{flex:1 1 150px}
 .stg>.acts{flex:none;flex-direction:column;gap:6px}.stg>.acts .btn{flex:none}

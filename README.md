@@ -35,7 +35,7 @@ The panel is always there when running from `src/`. On the built page, add `#dev
 
 ## Build
 
-`node build.mjs` joins everything into one shareable page, `dist/dustline-rally.html`. It needs Node.js but no packages. `dist/` is generated, so it is not in git.
+`node build.mjs` joins everything into one shareable page, `dist/dustline-rally.html`, and makes the website in `dist/site`. It needs Node.js but no packages. `dist/` is generated, so it is not in git.
 
 ## Make new tracks
 
@@ -50,6 +50,19 @@ Saving replaces that stage in `src/21_scripts.js` and its reference time in `src
 ## Make tracks by hand
 
 `node tools/gen.js --help` shows how to generate tracks, compare their maps and put one in season 1. It uses the same generator as the game.
+
+## Publish it, and install it on a phone
+
+Every push to `main` builds the game and publishes it at <https://gataky.github.io/dustline-rally/>, through `.github/workflows/pages.yml`. This needs **Settings > Pages > Source: GitHub Actions** set once in the repository.
+
+Open that address on a phone, then:
+
+- **Android (Chrome)**: menu > **Add to Home screen** or **Install app**
+- **iPhone (Safari)**: **Share** > **Add to Home Screen**
+
+After that it opens full screen and works without a connection. When a new version is out, it downloads in the background and **Update ready** shows on the title screen. Settings shows the version: share codes and daily stages match between players on the same one.
+
+To try the site on your own computer, run `node build.mjs`, then `python3 -m http.server -d dist/site 8000`, and open <http://localhost:8000>.
 
 ## Where things are
 
@@ -67,6 +80,7 @@ Saving replaces that stage in `src/21_scripts.js` and its reference time in `src
 | Sound | `src/60_audio.js` |
 | Co-driver voice recording | `src/61_voice.js` |
 | New seasons: difficulty, stage names, weather | `src/64_seasons.js` |
+| Installing, offline play, updates | `src/80_app.js`, `src/app/` |
 | Workshop, daily stage, share codes | `src/66_tracks.js`, screens in `src/72_tracks_ui.js` |
 | Prize money, medals, unlocks, saving | `src/65_career.js` |
 | Menus and controls | `src/70_ui.js` |
