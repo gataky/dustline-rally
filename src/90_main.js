@@ -21,6 +21,7 @@ const FX = {
     for (let k = 0; k < 8; k++) { const a = Math.random() * TAU, s = 30 + Math.random() * 70; spawnP(1, x, y, 4 + Math.random() * 8, Math.cos(a) * s, Math.sin(a) * s, 60 + Math.random() * 60, 0.7, 1, 0, leafy ? (m.name.startsWith('sakura') ? '#f5b5cc' : m.name.startsWith('snow') ? '#ffffff' : '#4f8a45') : (k % 2 ? '#f6c62c' : '#d8d8d8')); }
     Audio2.crash(Math.min(1, imp / 180)); if (hasUI) UI.haptic(40);
   },
+  cough(car) { for (let k = 0; k < 7; k++) spawnP(0, car.x + Math.cos(car.a) * 10, car.y + Math.sin(car.a) * 10, 5, car.vx * 0.5 + (Math.random() - 0.5) * 30, car.vy * 0.5 + (Math.random() - 0.5) * 30, 22, 0.7 + Math.random() * 0.4, 2, 7, '#3a3a40'); if (hasUI) UI.haptic(30); },
   beep(n) { if (G.attract) return; Audio2.beep(n); if (hasUI) UI.count(n); },
   split(run, i) { if (G.attract) return; Audio2.chime(); if (hasUI) UI.split(run, i); },
   finish(run) { if (G.attract) return; Audio2.finish(); if (hasUI) UI.finish(run); },

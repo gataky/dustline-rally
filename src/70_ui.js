@@ -366,7 +366,7 @@ const UI = (() => {
     if (deltaT > 0) { deltaT -= dt; if (deltaT <= 0) $('h-delta').hidden = true; }
     const wrong = run.wrongT > 1.2; if (wrong && $('h-wrong').hidden) Audio2.call(['wrong']);
     $('h-wrong').hidden = !wrong;
-    if (run.dmg) { const b = $('h-dmg').querySelectorAll('b'); PARTS.forEach((p, i) => { const v = run.dmg[p.id]; if (b[i]._v !== v) { b[i]._v = v; b[i].style.width = Math.round((1 - v) * 100) + '%'; b[i].style.background = v > 0.6 ? 'var(--bad)' : v > 0.25 ? 'var(--sun)' : 'var(--good)'; } }); }
+    if (run.dmg) { const b = $('h-dmg').querySelectorAll('b'); PARTS.forEach((p, i) => { const v = run.dmg[p.id]; if (b[i]._v !== v) { b[i]._v = v; b[i].style.width = Math.round(v * 100) + '%'; b[i].style.background = hurtColor(v); } }); }
     // surface call-outs
     if (car.on && car.surf !== lastSurf && run.state === 'run') { if (lastSurf >= 0 && car.surf < 9) { $('h-surf').textContent = SURFS[car.surf].name; $('h-surf').hidden = false; surfT = 2.2; } lastSurf = car.surf; }
     if (surfT > 0) { surfT -= dt; if (surfT <= 0) $('h-surf').hidden = true; }

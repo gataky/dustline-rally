@@ -19,7 +19,7 @@ Season 1 is the stages in `src/21_scripts.js`. Later seasons are saved in the br
 
 ## Rally mode
 
-On a country's screen, **Rally mode** runs its three stages in a row with one try at each. Hits damage the engine, steering or tyres, and the damage stays until you repair it between stages. Leaving a stage or closing the game in one adds 30 seconds. Stage times set here count as normal times too.
+On a country's screen, **Rally mode** runs its three stages in a row with one try at each. Hits damage the engine, steering or tyres, and the damage stays until you repair it between stages. The more damage, the less power, steering or grip; over 60%, the engine also cuts out now and then. A damaged car can always finish. Leaving a stage or closing the game in one adds 30 seconds. Stage times set here count as normal times too.
 
 ## Upgrades and goals
 

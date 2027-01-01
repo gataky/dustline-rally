@@ -19,7 +19,7 @@ const Rally = {
   repair(part) {
     const e = this.ev; if (!e || e.started || !e.times.length || !(e.dmg[part] > 0)) return false;
     if (e.free > 0) e.free--; else e.late += LATE_REPAIR;
-    e.dmg[part] = Math.max(0, e.dmg[part] - REPAIR); if (part === 'chassis') e.dmg.pull *= e.dmg.chassis > 0 ? 0.5 : 0;
+    e.dmg[part] = e.dmg[part] - REPAIR > 0.005 ? e.dmg[part] - REPAIR : 0; if (part === 'chassis') e.dmg.pull *= e.dmg.chassis > 0 ? 0.5 : 0;
     e.repairs++; Save.store(); return true;
   },
   retire() { Save.d.event = null; Save.store(); },

@@ -74,7 +74,7 @@ const Audio2 = (() => {
     const f = base * (1 + rpm * 2.3) * (car.shiftT > 0 ? 0.9 : 1);
     o1.frequency.setTargetAtTime(f, t, 0.03); o2.frequency.setTargetAtTime(f * 0.5, t, 0.03); o3.frequency.setTargetAtTime(f * 1.505, t, 0.03);
     engFilt.frequency.setTargetAtTime(260 + rpm * 1500 + car.thr * 900, t, 0.05);
-    engGain.gain.setTargetAtTime((0.045 + car.thr * 0.075 + rpm * 0.03) * gainM, t, 0.05);
+    engGain.gain.setTargetAtTime(car.cut ? 0.006 * gainM : (0.045 + car.thr * 0.075 + rpm * 0.03) * gainM, t, car.cut ? 0.02 : 0.05);
     const su = SURFS[car.surf] || SURFS[0], slide = car.air ? 0 : clamp((car.slip - 18) / 90, 0, 1);
     if (su.dust) {
       skidFilt.frequency.setTargetAtTime(500, t, 0.05); skidFilt.Q.value = 0.7;

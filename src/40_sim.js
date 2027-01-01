@@ -24,6 +24,7 @@ function stepCar(run, car, inp, dt, fx) {
   const rate = (st === 0 || sign(st) !== sign(car.steer)) ? 9 : 5.5;
   car.steer += clamp(st - car.steer, -rate * dt, rate * dt);
   car.thr = inp.thr; car.brk = inp.brk; car.hb = !!inp.hb;
+  if (run.dmg && engineCuts(run, dt, fx)) car.thr = 0;
   const S = surfaceAt(W, car.x, car.y, car.fi, _S);
   car.fi = S.fi; car.on = S.on; car.edge = S.edge; car.d = S.d;
   const su = SURFS[S.surf];

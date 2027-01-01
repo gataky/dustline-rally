@@ -374,6 +374,7 @@ function carEffects(G, dt) {
   const run = G.run, car = run.car, world = G.W;
   if (car.air || car.sink > 0) return;
   const ca = Math.cos(car.a), sa = Math.sin(car.a);
+  if (run.dmg && run.dmg.engine > WRECKED && run.state !== 'count' && Math.random() < 0.25) spawnP(0, car.x + ca * 10, car.y + sa * 10, 5, car.vx * 0.4, car.vy * 0.4, 18, 0.6, 1.5, 5, '#6a6a70');
   const su = SURFS[car.surf];
   const rx = car.x - ca * 11, ry = car.y - sa * 11;
   const sp = car.speed;
