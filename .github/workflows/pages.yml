@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   test:
-    runs-on: ubuntu-24.04 # the newest that Playwright 1.49 has browsers for; raise both together
+    runs-on: ubuntu-24.04 # fixed, because Playwright only has browsers for the Ubuntu versions it knows (1.66: up to 26.04)
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
