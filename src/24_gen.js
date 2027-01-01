@@ -146,17 +146,18 @@ function tryScript(opt, look, rnd) {
 
 // ---------- checks ----------
 const drive = (stage, carId) => botTime(stage, carId, SKILL);
-// base: the stage the track is for. Its id places the scenery and its weather changes the grip, so both count.
+// base: the stage the track is for, or a function giving it for the seed that was used. Its id places the scenery
+// and its weather changes the grip, so both count.
 function makeTrack(opt, seed, base) {
   const car = LOOK[opt.country].car;
   for (let k = 0; k < 12; k++) {
-    const script = makeScript(opt, seed + k * 1000003);
+    const used = seed + k * 1000003, script = makeScript(opt, used);
     if (!script) continue;
-    const stage = Object.assign({}, base, { script }), r = drive(stage, car);
+    const on = typeof base === 'function' ? base(used) : base, stage = Object.assign({}, on, { script }), r = drive(stage, car);
     if (!r.done || r.hits || r.resets) continue;
     // the car every player starts with has to manage it as well
     if (car !== 'pikku') { const p = drive(stage, 'pikku'); if (!p.done || p.resets) continue; }
-    return { seed, script, time: Math.round(r.t * 100) / 100, tr: buildTrack(script, base.country.surf, base.country.width) };
+    return { seed, script, time: Math.round(r.t * 100) / 100, tr: buildTrack(script, on.country.surf, on.country.width) };
   }
   return null;
 }
@@ -167,5 +168,5 @@ function describe(tr) {
   say(n('bridge') + n('gorge'), 'bridge', 'bridges'); say(n('ford'), 'ford', 'fords'); say(z('village'), 'village', 'villages');
   return out.join(', ');
 }
-return { LOOK, LENGTHS, drive, makeTrack, describe };
+return { LOOK, LENGTHS, drive, makeScript, makeTrack, describe };
 })();

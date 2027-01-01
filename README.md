@@ -15,6 +15,14 @@ Finish all seven rallies and the game can generate the next season: 21 new stage
 
 Season 1 is the stages in `src/21_scripts.js`. Later seasons are saved in the browser with the rest of the player's progress.
 
+## Daily stage, workshop and codes
+
+- **Daily stage**: one new stage a day, picked by the date, so everyone with the same version of the game gets the same one. Medals pay prize money once.
+- **My tracks > Make new tracks**: choose a country, length, twists, jumps, hairpins and sky, then drive or keep any of six tracks. These pay no prize money.
+- **Share** copies a message with a code such as `TRVZY-1RFNQ-KYZWZ`. Paste the code, or the whole message, under **My tracks** to get the same track. A season from 2 on has a code too, which opens it as your next season.
+
+A code holds what was asked for and the seed, not the road. Changing `LOOK`, `LENGTHS`, `makeScript` or `tryScript` in `src/24_gen.js` makes older codes stop working, with a message that says so, and changes the daily stages. Tracks and seasons people already have are not affected.
+
 ## Develop
 
 Edit a file in `src/`, then refresh to see the change.
@@ -59,6 +67,7 @@ Saving replaces that stage in `src/21_scripts.js` and its reference time in `src
 | Sound | `src/60_audio.js` |
 | Co-driver voice recording | `src/61_voice.js` |
 | New seasons: difficulty, stage names, weather | `src/64_seasons.js` |
+| Workshop, daily stage, share codes | `src/66_tracks.js`, screens in `src/72_tracks_ui.js` |
 | Prize money, medals, unlocks, saving | `src/65_career.js` |
 | Menus and controls | `src/70_ui.js` |
 | Developer panel | `src/75_dev.js` |

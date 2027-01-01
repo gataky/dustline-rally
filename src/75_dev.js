@@ -87,6 +87,6 @@ const Dev = (() => {
   };
   D.on = isOn();
   window.addEventListener('hashchange', () => { D.on = isOn(); if (UI.screen() === 'title') UI.show('title'); });
-  window.addEventListener('keydown', (e) => { if (e.code === 'Backquote' && !e.repeat && D.on) { if (UI.screen() === 'dev') UI.act(G.state === 'paused' ? 'pause' : 'title'); else D.open(); } });
+  window.addEventListener('keydown', (e) => { if (e.code === 'Backquote' && !e.repeat && D.on && !UI.typingIn(e)) { if (UI.screen() === 'dev') UI.act(G.state === 'paused' ? 'pause' : 'title'); else D.open(); } });
   return D;
 })();

@@ -55,17 +55,19 @@ const Seasons = {
   },
   canStart() { return !this.busy && seasonBoard(this.latest()).complete; },
   // generate the next season a stage at a time, so the page keeps drawing. Nothing is saved unless all 21 work out.
-  async start(onProgress) {
+  // code: a friend's season from Codes.read, to get the same stages
+  async start(onProgress, code) {
     if (!this.canStart()) return null;
     this.busy = true;
     try {
-      const after = this.latest(), n = after.n + 1, seed = Math.floor(Math.random() * 4294967296), key = 's' + n + '.' + seed.toString(36);
+      const after = this.latest(), n = code ? code.n : after.n + 1, seed = code ? code.seed : Math.floor(Math.random() * 4294967296), key = 's' + n + '.' + seed.toString(36);
       const used = new Set(this.list.flatMap((sn) => sn.stages.map((s) => s.name))), rows = [];
       for (let no = 0; no < 21; no++) {
         onProgress(no / 21, COUNTRIES[Math.floor(no / 3)].name);
         await new Promise((r) => setTimeout(r, 0));
         rows.push(seasonStage(n, key, seed, no, used));
       }
+      if (code && Codes.seasonSum(rows) !== code.road) return null; // this version of the game makes other roads from it
       if (this.latest() !== after) return null; // a newer save arrived from the account meanwhile
       const saved = Save.d.seasons.concat([{ key, stages: rows }]);
       Save.d.seasons = saved; this.sync(saved); Save.store();

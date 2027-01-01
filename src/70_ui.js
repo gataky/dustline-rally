@@ -57,6 +57,7 @@ const UI = (() => {
     if (G.W && !G.attract && G.state !== 'loading' && name !== 'pause' && name !== 'results' && !(name === 'settings' && (arg === 'pause' || (!arg && settingsFrom === 'pause'))) && !(name === 'dev' && G.state === 'paused')) toAttract();
     if (toastT > 0.05 && name !== 'pause') toastT = 0.05;
     ui.innerHTML = SCREENS[name](arg);
+    ui.querySelectorAll('[data-mini]').forEach(cv => drawMini(cv, STAGE_BY_ID[cv.dataset.mini], 14, 4));
     if (AFTER[name]) AFTER[name](arg);
     const first = ui.querySelector('.btn.go') || ui.querySelector('button');
     if (first && !touchMode) first.focus({ preventScroll: true });
@@ -66,8 +67,20 @@ const UI = (() => {
   const boardRows = (rows, timeFmt) => '<table class="board"><tbody>' + rows.map(r => '<tr class="' + (r.you ? 'you' : '') + '"><td>' + r.pos + '</td><td>' + (r.flag ? '<span class="fl">' + flagBand(r.flag) + '</span>' : '<span class="fl"><i style="background:#15171c"></i></span>') + r.name + '</td>' + timeFmt(r) + '</tr>').join('') + '</tbody></table>';
   const timeCells = (r) => '<td class="t">' + fmtTime(r.t) + '</td><td class="g">' + (r.gap > 0 ? '+' + r.gap.toFixed(2) : '') + '</td>';
 
-  const seasonTag = (sn) => (sn.n > 1 ? 'Season ' + sn.n + ' · ' : '');
+  const seasonTag = (sn) => (sn && sn.n > 1 ? 'Season ' + sn.n + ' · ' : '');
   const startSeason = (cls) => '<button class="btn ' + cls + '" data-a="newseason">Start season ' + (Seasons.latest().n + 1) + '<small>21 new stages' + (Seasons.latest().pace > SEASON_KEENEST ? ', faster rivals' : '') + '. You keep your cars and credits</small></button>';
+
+  const dayName = (date) => { const [y, m, d] = date.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }); };
+  const stageTag = (st) => (st.free === 'daily' ? 'Daily · ' + dayName(st.date) : st.free ? 'Workshop' : 'SS' + (st.si + 1));
+  const homeOf = (st) => (st.free === 'daily' ? 'daily' : !st.free ? 'rally' : Tracks.isMine(st.id) ? 'tracks' : 'workshop');
+  // a stage with its map, times and whatever buttons the screen wants
+  const stageCard = (s, tag, acts) => {
+    const m = miniOf(s), mt = medalTimes(s), bs = Save.d.best[s.id];
+    return '<div class="panel stg"><canvas width="152" height="152" data-mini="' + s.id + '"></canvas><div class="mid"><span class="pix ss">' + tag + ' · ' + kmOf(m.len).toFixed(1) + ' km</span><b>' + s.name + '</b><div class="meta">' + TOD_NAME[s.tod] + ' · ' + WX_NAME[s.weather] + ' · ' + s.blurb + '</div>' +
+      '<div class="best num">' + (bs ? medalDot(bs.medal) + fmtTime(bs.t) : '<span style="color:var(--mute)">Not driven</span>') + '</div>' +
+      '<div class="tg num"><span>' + medalDot(3) + ' ' + fmtTime(mt[2]) + '</span><span>' + medalDot(2) + ' ' + fmtTime(mt[1]) + '</span><span>' + medalDot(1) + ' ' + fmtTime(mt[0]) + '</span></div></div>' + acts + '</div>';
+  };
+  const driveBtn = (s) => '<button class="btn go sm" data-a="drive" data-v="' + s.id + '">Drive</button>';
 
   const SCREENS = {
     title() {
@@ -76,6 +89,7 @@ const UI = (() => {
         '<p>Seven countries, twenty-one stages, six cars. Every tree, house and car is a stack of flat pixel slices.</p></div>' +
         '<div class="tmenu">' + (won ? startSeason('go') : '') + '<button class="btn' + (won ? '' : ' go') + '" data-a="drive" data-v="' + ns.id + '">' + (drove ? 'Continue' : 'Start rally') + '<small>' + seasonTag(ns.season) + 'SS' + (ns.si + 1) + ' ' + ns.name + ' · ' + ns.country.name + '</small></button>' + (fresh && !won ? startSeason('sm stack') : '') +
         '<div class="row"><button class="btn sm" data-a="rallies">Rallies</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="settings">Settings</button>' + (Dev.on ? '<button class="btn sm" data-a="devopen">Dev</button>' : '') + '</div>' +
+        '<div class="row"><button class="btn sm" data-a="daily">Daily stage</button><button class="btn sm" data-a="tracks">My tracks</button></div>' +
         '<div class="tstat"><span><b>' + drove + '</b>/21 stages</span><span><b>' + mc.n + '</b> medals</span><span><b>' + fmtCr(Save.d.credits) + '</b> credits</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div></div></section>';
     },
     rallies() {
@@ -83,7 +97,8 @@ const UI = (() => {
       const arrow = (a, label, icon, on) => n > 1 ? '<button class="back" data-a="' + a + '" aria-label="' + label + '"' + (on ? '' : ' disabled') + '>' + icon + '</button>' : '';
       let h = '<section class="screen">' + bar('Championship', 'title') + '<div class="scroll"><div class="wrap"><div class="seas">' + arrow('sprev', 'Previous season', ICON_BACK, sn.n > 1) +
         '<button class="panel" data-a="seasons"><b>Season ' + sn.n + '</b><span>' + mc.drove + '/21 stages · ' + mc.n + (mc.n === 1 ? ' medal' : ' medals') + '</span><span class="all">All seasons</span></button>' + arrow('snext', 'Next season', ICON_FWD, !last) + '</div>' +
-        (Seasons.canStart() ? startSeason('go stack') : last ? '<p class="note" style="margin:0">Finish all seven rallies to open season ' + (sn.n + 1) + ', with 21 new stages.</p>' : '') + '<div class="rgrid">';
+        (Seasons.canStart() ? startSeason('go stack') : last ? '<p class="note" style="margin:0">Finish all seven rallies to open season ' + (sn.n + 1) + ', with 21 new stages.</p>' : '') +
+        (sn.n > 1 ? '<div class="acts"><button class="btn sm" data-a="share" data-v="season">Share this season</button></div>' : '') + '<div class="rgrid">';
       COUNTRIES.forEach((c, ci) => {
         const open = unlocked(ci), pos = rallyPos(c), b = Save.d.best;
         h += '<button class="plate rally' + (open ? '' : ' locked') + '" data-a="' + (open ? 'rally' : 'locked') + '" data-v="' + ci + '"><div class="band">' + flagBand(c.id) + '</div><div class="in"><div class="no">' + (ci + 1) + '</div><div class="nm"><b>' + c.name + '</b><span>' + c.rally + ' · ' + SURFS[SURF[c.surf]].name + '</span></div>' +
@@ -108,15 +123,9 @@ const UI = (() => {
     },
     rally(ci) {
       curCountry = ci;
-      const c = COUNTRIES[ci], b = Save.d.best, rb = rallyBoard(c), car = CAR_BY_ID[Save.d.car];
+      const c = COUNTRIES[ci], rb = rallyBoard(c), car = CAR_BY_ID[Save.d.car];
       let h = '<section class="screen">' + bar(c.rally, 'rallies') + '<div class="scroll"><div class="wrap"><div class="plate rhead"><div class="band">' + flagBand(c.id) + '</div><div class="in"><div><b>' + c.name + '</b><p>' + c.blurb + '</p></div><span class="tag">' + seasonTag(Seasons.cur) + SURFS[SURF[c.surf]].name + '</span></div></div><div class="cols"><div class="stages">';
-      stagesOf(c).forEach((s, si) => {
-        const m = miniOf(s), mt = medalTimes(s), bs = b[s.id];
-        h += '<div class="panel stg"><canvas width="152" height="152" data-mini="' + s.id + '"></canvas><div class="mid"><span class="pix ss">SS' + (si + 1) + ' · ' + kmOf(m.len).toFixed(1) + ' km</span><b>' + s.name + '</b><div class="meta">' + TOD_NAME[s.tod] + ' · ' + WX_NAME[s.weather] + ' · ' + s.blurb + '</div>' +
-          '<div class="best num">' + (bs ? medalDot(bs.medal) + fmtTime(bs.t) : '<span style="color:var(--mute)">Not driven</span>') + '</div>' +
-          '<div class="tg num"><span>' + medalDot(3) + ' ' + fmtTime(mt[2]) + '</span><span>' + medalDot(2) + ' ' + fmtTime(mt[1]) + '</span><span>' + medalDot(1) + ' ' + fmtTime(mt[0]) + '</span></div></div>' +
-          '<button class="btn go sm" data-a="drive" data-v="' + s.id + '">Drive</button></div>';
-      });
+      stagesOf(c).forEach((s, si) => { h += stageCard(s, 'SS' + (si + 1), driveBtn(s)); });
       h += '</div><div style="display:flex;flex-direction:column;gap:10px"><button class="panel carpick" data-a="garage" data-v="rally"><canvas width="64" height="48" id="pickcar"></canvas><div style="text-align:left;flex:1"><b>' + car.name + '</b><span>Change car or paint</span></div>' + ICON_FWD.replace('<svg', '<svg width="18" height="18"') + '</button>' +
         '<div class="panel side"><h3>Classification' + (rb ? (rb.complete ? '' : ' after ' + rb.done + ' of 3 stages') : '') + '</h3>' + (rb ? boardRows(rb.rows, timeCells) : '<p class="note">Seven rivals are waiting. Drive a stage to get on the board.</p>') +
         (rb && rb.complete ? '<p class="note">' + (rb.pos <= UNLOCK_POS ? (ci + 1 < COUNTRIES.length ? COUNTRIES[ci + 1].name + ' is open. ' : '') + 'Drive any stage again to improve your total.' : 'You need a top-' + UNLOCK_POS + ' finish to open ' + (COUNTRIES[ci + 1] ? COUNTRIES[ci + 1].name : 'the finale') + '. Improve any stage time.') + '</p>' : '') + '</div></div></div></div></div></section>';
@@ -148,7 +157,7 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Vibration</b><span>On phones that support it</span></div>' + seg('vib', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Shadows</b><span>Turn off if the game runs slowly</span></div>' + seg('gfx', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Full screen</b></div><button class="btn sm" data-a="full">Toggle</button></div>' +
-        (settingsFrom === 'pause' ? '' : '<div class="panel opt"><div><b>Erase progress</b><span>' + (confirmReset ? 'This deletes every season, time, medal, car and credit.' : 'Start the championship again from nothing') + '</span></div>' + (confirmReset ? '<button class="btn sm" data-a="noerase">Keep</button><button class="btn sm" style="background:var(--bad);border-color:var(--bad);color:#2a0606" data-a="erase">Erase</button>' : '<button class="btn sm" data-a="askerase">Erase</button>') + '</div>') +
+        (settingsFrom === 'pause' ? '' : '<div class="panel opt"><div><b>Erase progress</b><span>' + (confirmReset ? 'This deletes every season, track, time, medal, car and credit.' : 'Start the championship again from nothing') + '</span></div>' + (confirmReset ? '<button class="btn sm" data-a="noerase">Keep</button><button class="btn sm" style="background:var(--bad);border-color:var(--bad);color:#2a0606" data-a="erase">Erase</button>' : '<button class="btn sm" data-a="askerase">Erase</button>') + '</div>') +
         '<p class="note" style="padding:6px 14px">Progress saves in this browser after every stage' + (Save.cloud && Save.cloud.on ? ', and to your Claude account so other devices can pick it up.' : '.') + '</p></div></div></section>';
     },
     help(stageId) {
@@ -160,7 +169,7 @@ const UI = (() => {
     },
     pause() {
       const st = G.W.stage;
-      return '<section class="screen"><div class="panel dlg"><span class="pix" style="color:var(--hot)">SS' + (st.si + 1) + ' ' + st.name + '</span><h2>Paused</h2><button class="btn go" data-a="resume">Resume</button><button class="btn" data-a="restart">Restart stage</button><button class="btn" data-a="settings" data-v="pause">Settings</button><button class="btn" data-a="quit">Leave stage</button>' + (Dev.on ? '<button class="btn sm" data-a="devopen">Dev</button>' : '') + '</div></section>';
+      return '<section class="screen"><div class="panel dlg"><span class="pix" style="color:var(--hot)">' + stageTag(st) + ' ' + st.name + '</span><h2>Paused</h2><button class="btn go" data-a="resume">Resume</button><button class="btn" data-a="restart">Restart stage</button><button class="btn" data-a="settings" data-v="pause">Settings</button><button class="btn" data-a="quit">Leave stage</button>' + (Dev.on ? '<button class="btn sm" data-a="devopen">Dev</button>' : '') + '</div></section>';
     },
     results(o) {
       const st = G.W.stage, c = st.country, mt = medalTimes(st);
@@ -171,10 +180,10 @@ const UI = (() => {
       else if (o.unlockedNext) news += '<div class="news">You are up to P' + o.rallyPos + '. ' + COUNTRIES[st.ci + 1].name + ' is now open.</div>';
       if (o.champion) news += '<div class="news">You are the Dustline champion.</div>';
       const nextM = o.medal < 3 ? 'Next: ' + MEDAL_NAMES[o.medal + 1].toLowerCase() + ' at ' + fmtTime(mt[o.medal]) : 'Every medal on this stage is yours';
-      const nxt = nextAfter(st);
-      return '<section class="screen">' + bar('Stage complete', 'rally') + '<div class="scroll"><div class="wrap"><div class="plate rtime"><span class="pix">SS' + (st.si + 1) + ' · ' + st.name + ' · ' + c.name + '</span><div class="big">' + fmtTime(o.t) + '</div><div class="sub">' + medalChip + delta + '<span class="chip">P' + o.stagePos + ' of 8</span></div></div>' + news +
-        '<div class="res"><div class="panel side"><h3>Stage times</h3>' + boardRows(o.board, timeCells) + '</div><div style="display:flex;flex-direction:column;gap:10px"><div class="panel pay"><h3 class="pix" style="color:var(--mute);margin:0 0 4px;font-weight:400">Prize money</h3>' + o.pay.map(p => '<div><span>' + p[0] + '</span><span class="num">+' + fmtCr(p[1]) + '</span></div>').join('') + '<div><span>Total</span><span class="num">+' + fmtCr(o.credits) + ' CR</span></div></div><p class="note" style="margin:0">' + nextM + (G.run.penalty ? ' · includes ' + G.run.penalty + 's of penalties' : '') + '</p>' +
-        '<div class="acts">' + (o.champion || o.seasonDone ? '<button class="btn go" data-a="champ">Season finale</button>' : nxt ? '<button class="btn go" data-a="drive" data-v="' + nxt.id + '">Next stage<small>' + nxt.name + '</small></button>' : '<button class="btn go" data-a="rally" data-v="' + st.ci + '">Rally board</button>') + '<button class="btn" data-a="drive" data-v="' + st.id + '">Retry</button></div></div></div></div></div></section>';
+      const nxt = nextAfter(st), home = homeOf(st);
+      return '<section class="screen">' + bar('Stage complete', homeOf(st)) + '<div class="scroll"><div class="wrap"><div class="plate rtime"><span class="pix">' + stageTag(st) + ' · ' + st.name + ' · ' + c.name + '</span><div class="big">' + fmtTime(o.t) + '</div><div class="sub">' + medalChip + delta + '<span class="chip">P' + o.stagePos + ' of 8</span></div></div>' + news +
+        '<div class="res"><div class="panel side"><h3>Stage times</h3>' + boardRows(o.board, timeCells) + '</div><div style="display:flex;flex-direction:column;gap:10px"><div class="panel pay"><h3 class="pix" style="color:var(--mute);margin:0 0 4px;font-weight:400">Prize money</h3>' + (st.free && !o.pay.length ? '<div><span>' + (st.free === 'daily' ? 'Already paid today' : 'Workshop tracks pay nothing') + '</span></div>' : '') + o.pay.map(p => '<div><span>' + p[0] + '</span><span class="num">+' + fmtCr(p[1]) + '</span></div>').join('') + '<div><span>Total</span><span class="num">+' + fmtCr(o.credits) + ' CR</span></div></div><p class="note" style="margin:0">' + nextM + (G.run.penalty ? ' · includes ' + G.run.penalty + 's of penalties' : '') + '</p>' +
+        '<div class="acts">' + (st.free ? '<button class="btn go" data-a="drive" data-v="' + st.id + '">Retry</button>' + (home === 'workshop' ? '<button class="btn" data-a="keep" data-v="' + st.id + '">Keep track</button>' : '') + '<button class="btn" data-a="share" data-v="' + st.id + '">Share</button><button class="btn" data-a="' + home + '">' + ({ daily: 'Daily stage', tracks: 'My tracks', workshop: 'Workshop' })[home] + '</button></div></div></div></div></div></section>' : (o.champion || o.seasonDone ? '<button class="btn go" data-a="champ">Season finale</button>' : nxt ? '<button class="btn go" data-a="drive" data-v="' + nxt.id + '">Next stage<small>' + nxt.name + '</small></button>' : '<button class="btn go" data-a="rally" data-v="' + st.ci + '">Rally board</button>') + '<button class="btn" data-a="drive" data-v="' + st.id + '">Retry</button></div></div></div></div></div></section>');
     },
     champ() {
       const sb = seasonBoard(), win = sb.pos === 1;
@@ -183,10 +192,11 @@ const UI = (() => {
   };
   SCREENS.dev = () => Dev.screen();
   const AFTER = {
-    rally(ci) { document.querySelectorAll('[data-mini]').forEach(cv => drawMini(cv, STAGE_BY_ID[cv.dataset.mini], 14, 4)); drawCar($('pickcar'), Save.d.car, Save.d.paint[Save.d.car] || 0, 0.5); },
+    rally(ci) { drawCar($('pickcar'), Save.d.car, Save.d.paint[Save.d.car] || 0, 0.5); },
     settings() { const v = $('vol'); v.addEventListener('input', () => { set().vol = +v.value; Audio2.setVol(+v.value); Save.store(); }); },
   };
   function nextAfter(st) {
+    if (st.free) return null;
     const stages = stagesOf(st.country, st.season);
     if (st.si + 1 < stages.length) return stages[st.si + 1];
     if (st.ci + 1 < COUNTRIES.length && unlocked(st.ci + 1, st.season)) return stagesOf(COUNTRIES[st.ci + 1], st.season)[0];
@@ -194,6 +204,7 @@ const UI = (() => {
   }
 
   // ----- actions -----
+  const ACTIONS = {}; // added by other files
   function act(a, v, el) {
     Audio2.init();
     switch (a) {
@@ -227,18 +238,19 @@ const UI = (() => {
       case 'resume': resume(); break;
       case 'pause': if (G.state === 'paused') show('pause'); break;
       case 'restart': startStage(G.W.stage.id); break;
-      case 'quit': show('rally', G.W.stage.ci); break;
+      case 'quit': { const st = G.W.stage; if (st.free) show(homeOf(st)); else show('rally', st.ci); } break;
       case 'champ': Audio2.medal(3); show('champ'); break;
+      default: if (ACTIONS[a]) { Audio2.click(); ACTIONS[a](v, el); }
     }
   }
   function pickSeason(n) { Seasons.cur = Seasons.list[clamp(n, 1, Seasons.list.length) - 1]; curCountry = 0; show('rallies'); }
-  async function newSeason() {
+  async function newSeason(code) {
     if (!Seasons.canStart()) return;
     show('making');
     let made = null;
-    try { made = await Seasons.start((p, where) => { const b = $('mk-bar'); if (b) { b.style.width = Math.round(p * 100) + '%'; $('mk-text').textContent = where; } }); } catch (e) { console.error(e); }
+    try { made = await Seasons.start((p, where) => { const b = $('mk-bar'); if (b) { b.style.width = Math.round(p * 100) + '%'; $('mk-text').textContent = where; } }, code); } catch (e) { console.error(e); }
     curCountry = 0; show('rallies');
-    toast(made ? 'Season ' + made.n + ' is open' : 'No new season made. Try again');
+    toast(made ? 'Season ' + made.n + ' is open' : code ? 'Code is from another version' : 'No new season made. Try again');
   }
   function applySettings() {
     const s = set();
@@ -258,7 +270,7 @@ const UI = (() => {
     const st = STAGE_BY_ID[id];
     lastStage = st; results = null;
     show(''); $('hud').hidden = true;
-    $('l-ss').textContent = seasonTag(st.season) + st.country.rally + ' · SS' + (st.si + 1) + ' · ' + kmOf(miniOf(st).len).toFixed(1) + ' km · ' + TOD_NAME[st.tod] + ' · ' + WX_NAME[st.weather];
+    $('l-ss').textContent = (st.free ? stageTag(st) + ' · ' + st.country.name : seasonTag(st.season) + st.country.rally + ' · SS' + (st.si + 1)) + ' · ' + kmOf(miniOf(st).len).toFixed(1) + ' km · ' + TOD_NAME[st.tod] + ' · ' + WX_NAME[st.weather];
     $('l-name').textContent = st.name; $('l-blurb').textContent = st.blurb; $('l-bar').style.width = '0'; $('loading').hidden = false;
     Audio2.music(false); Audio2.silence();
     const g = set().ghost ? Save.ghost(id) : null;
@@ -267,7 +279,7 @@ const UI = (() => {
       $('loading').hidden = true; $('hud').hidden = false;
       noteIdx = 0; saidTo = -1; voiced = -1; noteKey = ''; lastSurf = -1; surfT = 0; deltaT = 0;
       $('h-notes').innerHTML = ''; $('h-delta').hidden = true; $('h-count').hidden = true; $('h-wrong').hidden = true;
-      $('h-ss').textContent = 'SS' + (st.si + 1) + ' ' + st.name;
+      $('h-ss').textContent = (st.free ? '' : 'SS' + (st.si + 1) + ' ') + st.name;
       // split ticks on the progress bar
       const tr = G.W.track, pr = $('h-prog'); pr.querySelectorAll('b').forEach(b => b.remove());
       for (const s of tr.splits) { const b = document.createElement('b'); b.style.left = ((s - tr.startI) / (tr.finishI - tr.startI) * 100) + '%'; pr.appendChild(b); }
@@ -395,8 +407,10 @@ const UI = (() => {
     inp.steer = steer; inp.thr = thr; inp.brk = brk; inp.hb = hb;
   };
   const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'hb', ShiftLeft: 'hb', ShiftRight: 'hb' };
+  const typingIn = (e) => !!e.target && e.target.tagName === 'INPUT' && e.target.type === 'text';
   function bindInput() {
     window.addEventListener('keydown', (e) => {
+      if (typingIn(e) && e.code !== 'Escape') return;
       const k = KEYMAP[e.code];
       const racing = G.state === 'race';
       if (k && (racing || G.state === 'paused')) { keys[k] = true; e.preventDefault(); if (touchMode && racing) { /* keyboard on a touch laptop: keep pads */ } }
@@ -441,7 +455,8 @@ const UI = (() => {
     const ns = nextStage();
     loadStage(ns.id, 'kestrel', 0, { attract: true, quiet: true }).then(() => { G.W.bakedAll = true; });
   };
-  U.act = act; U.bar = bar; U.pause = pause; U.refresh = applySettings; U.screen = () => screen;
+  U.act = act; U.bar = bar; U.pause = pause; U.refresh = applySettings; U.screen = () => screen; U.typingIn = typingIn;
+  Object.assign(U, { SCREENS, ACTIONS, AFTER, stageCard, driveBtn, seasonBtn: startSeason, newSeason, flagBand, dayName });
   U.show = show; U.startStage = startStage; U.isTouch = () => touchMode; U.setTouch = (v) => { touchMode = v; applySettings(); };
   return U;
 })();
