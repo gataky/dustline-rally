@@ -13,6 +13,8 @@ Open `index.html` in a browser. There is nothing to install or build. (Only the 
 
 Finish all seven rallies and the game can generate the next season: 21 new stages, with faster rivals up to season 5 and longer, twistier stages for a while after that. Cars and credits carry over. Every season stays in the game: open **Rallies > All seasons** to drive old ones again with their times and ghosts, or to delete one. Season 1 cannot be deleted, and the others keep their numbers.
 
+Each rival is best on one surface, and some crash out of a rally now and then. **The rivals** on the Rallies screen describes them. In every rally one of them has a **grudge match** with you: beat that driver over the three stages for 500 credits. A season you had already driven in before this was added keeps its old rival times, so finished results do not change.
+
 **Rivals** on the Rallies screen sets how fast the other drivers are: Easy, Normal or Hard, for each season. Medal times stay the same.
 
 Season 1 is the stages in `src/21_scripts.js`. Later seasons are saved in the browser with the rest of the player's progress.
@@ -21,9 +23,19 @@ Season 1 is the stages in `src/21_scripts.js`. Later seasons are saved in the br
 
 On a country's screen, **Rally mode** runs its three stages in a row with one try at each. Hits damage the engine, steering or tyres, and the damage stays until you repair it between stages. The more damage, the less power, steering or grip; over 60%, the engine also cuts out now and then. A damaged car can always finish. Leaving a stage or closing the game in one adds 30 seconds. Stage times set here count as normal times too.
 
+- **Forecast**: rain, snow, fog or a sandstorm can arrive, or rain can stop, in the middle of a stage, and daylight can fade. A forecast of 80% really means four times out of five. The road takes a while to get wet, and longer to dry.
+- **Tyres**: hard, gravel, wet or snow. You have two sets for the three stages, and they wear. The wrong kind costs roughly 3 to 20% in time. Damage to the tyres stays with the set.
+- **Road order**: the first stage's order is drawn, then the leader goes first. Early cars sweep loose stones and powder; late ones find ruts in mud. On tarmac it makes no difference.
+
+The rivals drive in the same weather, choose tyres from the same forecast, and can drop out.
+
+## Driving school
+
+**School** on the title screen has six short lessons: brakes, hairpins, pace notes, crests, ice, and a test. They are always driven in the Pikku, and each pays 250 credits the first time you pass.
+
 ## Upgrades and goals
 
-Each car you own can take three levels of engine, suspension and tyres in the **Garage**. Together they are worth about 4% on a stage. **Goals** lists 20 things to do, each paid once, and your totals so far.
+Each car you own can take three levels of engine, suspension and tyres in the **Garage**. Together they are worth about 4% on a stage. **Goals** lists 24 things to do, each paid once, and your totals so far.
 
 ## Daily stage, workshop and codes
 
@@ -31,7 +43,9 @@ Each car you own can take three levels of engine, suspension and tyres in the **
 - **My tracks > Make new tracks**: choose a country, length, twists, jumps, hairpins and sky, then drive or keep any of six tracks. These pay no prize money.
 - **Share** copies a message with a code such as `TRVZY-1RFNQ-KYZWZ`. Paste the code, or the whole message, under **My tracks** to get the same track. A season from 2 on has a code too, which opens it as your next season.
 
-A code holds what was asked for and the seed, not the road. Changing `LOOK`, `LENGTHS`, `makeScript` or `tryScript` in `src/24_gen.js` makes older codes stop working, with a message that says so, and changes the daily stages. Tracks and seasons people already have are not affected.
+- **My tracks > Build a track** opens the track editor: add bends, straights and features such as crests and bridges one at a time. Before you drive, the robot tries the road. It sets the medal times, or says where it went wrong. Tracks you keep can be shared, and opened in the editor again. Their codes start with E and are longer, because they hold every piece.
+
+A code starting with T or S holds what was asked for and the seed, not the road. Changing `LOOK`, `LENGTHS`, `makeScript` or `tryScript` in `src/24_gen.js` makes older codes stop working, with a message that says so, and changes the daily stages. Tracks and seasons people already have are not affected.
 
 ## Replays, friends' ghosts and progress files
 
@@ -45,7 +59,7 @@ Edit a file in `src/`, then refresh to see the change.
 
 ## Test without playing everything
 
-Press **Dev** on the title or pause screen, or the `` ` `` key. The panel can finish a stage, a rally or a whole season, make the next season, let the robot drive, and add credits and cars. Your real progress is put aside before the first change, and **Restore** brings it back.
+Press **Dev** on the title or pause screen, or the `` ` `` key. The panel can finish a stage, a rally or a whole season, make the next season, let the robot drive, make the weather change in rally mode, and add credits and cars. Your real progress is put aside before the first change, and **Restore** brings it back.
 
 The panel is always there when running from `src/`. On the built page, add `#dev` to the address.
 
@@ -54,7 +68,7 @@ The panel is always there when running from `src/`. On the built page, add `#dev
 ```sh
 npm install          # once: Playwright, which controls the browsers
 npm run test:setup   # once: downloads Chromium and WebKit for it
-npm test             # about two minutes
+npm test             # about three minutes
 ```
 
 The tests in `test/` open the game in a real browser, press its buttons and let the robot drive. `node --test test/garage.test.mjs` runs one file. A failed test leaves pictures of the screen in `test/failed/`.
@@ -62,7 +76,7 @@ The tests in `test/` open the game in a real browser, press its buttons and let 
 Two kinds of change are meant to fail until you confirm them:
 
 - **Track generator**: old share codes would lead to other roads. To accept that, run `UPDATE_ROADS=1 npm test`.
-- **Handling**: medal times would no longer fit. Run `node tools/gen.js --retime all`, then `UPDATE_ROADS=1 npm test`, because the robot driver also decides which roads are good enough.
+- **Handling**: medal times would no longer fit. Run `node tools/gen.js --retime all`, then `UPDATE_ROADS=1 npm test`, and copy the lesson times the school test asks for into `src/71_school.js`, because the robot driver also decides which roads are good enough.
 
 ## Build
 
@@ -112,6 +126,10 @@ To try the site on your own computer, run `node build.mjs`, then `python3 -m htt
 | Sound | `src/60_audio.js` |
 | Co-driver voice recording | `src/61_voice.js` |
 | New seasons: difficulty, stage names, weather | `src/64_seasons.js` |
+| Tyres, weather that changes, road order | `src/43_conditions.js` |
+| Rivals' strengths, crashes, grudge matches | `src/63_rivals.js` |
+| Driving school: lessons, targets, tips | `src/71_school.js` |
+| Track editor: pieces, checks, codes | `src/67_editor.js`, screen in `src/74_editor_ui.js` |
 | Goals | `src/67_goals.js` |
 | Rally mode: prizes, repairs, added time | `src/68_rally.js` |
 | Ghost and progress files | `src/69_files.js` |

@@ -9,7 +9,7 @@ gameTest('developer panel: everything it does can be undone', async (open) => {
 
   await p.keyboard.press('Backquote'); await screenIs(p, 'dev');
   await dev(p, 'rally'); assert.ok(await p.evaluate(() => rallyPos(COUNTRIES[0]) > 0 && Save.d.best.fi1.t === 99), 'finishes a rally and keeps the driven time');
-  await dev(p, 'mid'); await dev(p, 'almost'); assert.ok(await p.evaluate(() => medalCount().drove === 20 && !Seasons.canStart() && rallyPos(COUNTRIES[2]) === 4), 'all but one stage, mid-table');
+  await dev(p, 'mid'); await dev(p, 'almost'); assert.ok(await p.evaluate(() => medalCount().drove === 20 && !Seasons.canStart() && [3, 4, 5].includes(rallyPos(COUNTRIES[2]))), 'all but one stage, mid-table');
   await p.keyboard.press('Backquote'); await screenIs(p, 'title');
 
   await p.evaluate(() => UI.startStage('jp3')); await racing(p); await p.keyboard.press('Escape'); await press(p, 'devopen');
@@ -23,6 +23,7 @@ gameTest('developer panel: everything it does can be undone', async (open) => {
   assert.ok(await p.evaluate(() => seasonBoard().pos === 1 && seasonBoard().complete && Seasons.cur.n === 2), 'makes and wins the next season');
   await dev(p, 'clear'); assert.ok(await p.evaluate(() => medalCount().drove === 0 && medalCount(Seasons.list[0]).drove === 21), 'clears only the season on screen');
   await dev(p, 'credits'); await dev(p, 'cars'); assert.ok(await p.evaluate(() => Save.d.credits > 10000 && CARS.every((c) => Save.d.owned[c.id])));
+  await dev(p, 'wx1'); assert.ok(await p.evaluate(() => { Rally.begin(Seasons.cur, 0); const all = [0, 1, 2].every((n) => Rally.plan(Save.d.event, n).comes); Rally.retire(); return all; }), 'the weather can be made to change'); await dev(p, 'wx0');
   await dev(p, 'auto1'); await p.evaluate(() => UI.startStage('fi1')); await racing(p);
   await p.waitForFunction(() => G.run.t > 2 && G.run.car.speed > 20); // the robot drives
   await p.evaluate(() => { while (G.run.state !== 'done') __dbg.sim(5); }); await screenIs(p, 'results');

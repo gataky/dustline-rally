@@ -37,8 +37,9 @@ const Files = {
     if (!Array.isArray(o.splits) || o.splits.length > 9 || !o.splits.every((t) => typeof t === 'number')) return bad;
     let st = STAGE_BY_ID[o.stage];
     if (st && st.season && !Seasons.list.includes(st.season)) st = null; // from a deleted season
+    if (st && st.lesson) return bad;
     if (!o.season && typeof o.code === 'string') {
-      const got = Codes.read(o.code); if (!got || !got.track || Tracks.idOf(got.track) !== o.stage) return bad;
+      const got = Codes.read(o.code); if (!got || got.season || Tracks.idIn(got) !== o.stage) return bad;
       const today = Tracks.today();
       if (today.id === o.stage) st = today;
       else if (!Tracks.isMine(o.stage)) {
@@ -63,14 +64,17 @@ const Files = {
   look(o) {
     const s = o.save, isMap = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
     if (!isMap(s) || s.v !== 1 || !(typeof s.credits === 'number' && s.credits >= 0) || !isMap(s.best) || !isMap(s.owned) || !isMap(s.set) || !CAR_BY_ID[s.car] || !s.owned[s.car]) return null;
-    for (const k of ['paint', 'paidMedal', 'paidRally', 'seen', 'stats', 'daily', 'tune', 'levels', 'goals', 'events', 'paidEvent']) if (s[k] !== undefined && !isMap(s[k])) return null;
+    for (const k of ['paint', 'paidMedal', 'paidRally', 'seen', 'stats', 'daily', 'tune', 'levels', 'goals', 'events', 'paidEvent', 'plain', 'grudge', 'school']) if (s[k] !== undefined && !isMap(s[k])) return null;
     for (const k of ['seasons', 'tracks']) if (s[k] !== undefined && !Array.isArray(s[k])) return null;
     if (s.stats && !Object.values(s.stats).every((n) => typeof n === 'number')) return null;
     const row = (q) => isMap(q) && typeof q.script === 'string' && q.script.length < 6000 && /^([slrwvx]\d+(,\d+)?|t[a-z]+|[jcbfg])( ([slrwvx]\d+(,\d+)?|t[a-z]+|[jcbfg]))*$/.test(q.script) && q.par > 0 && typeof q.name === 'string' && typeof q.blurb === 'string' && TODS.includes(q.tod) && WEATHERS.includes(q.weather);
     const free = (q) => row(q) && /^t\.[0-9a-z]+$/.test(q.id) && COUNTRIES.some((c) => c.id === q.country);
     if (!(s.seasons || []).every((q) => isMap(q) && /^s\d+\.[0-9a-z]+$/.test(q.key) && Array.isArray(q.stages) && q.stages.length === 21 && q.stages.every(row))) return null;
     if (!(s.tracks || []).every(free) || (s.day && !free(s.day)) || !Object.values(s.best).every((b) => isMap(b) && typeof b.t === 'number' && b.t > 0)) return null;
-    if (s.event && !(isMap(s.event) && CAR_BY_ID[s.event.car] && Array.isArray(s.event.times) && isMap(s.event.dmg) && COUNTRIES[s.event.ci])) return null;
+    if (s.draft && !Editor.good(s.draft)) return null;
+    if (s.grudge && !Object.values(s.grudge).every((g) => isMap(g) && RIVALS[g.r])) return null;
+    if (s.school && !Object.values(s.school).every((q) => isMap(q) && q.t > 0)) return null;
+    if (s.event && !(isMap(s.event) && CAR_BY_ID[s.event.car] && Array.isArray(s.event.times) && s.event.times.length < 3 && s.event.times.every((t) => t > 0) && isMap(s.event.dmg) && COUNTRIES[s.event.ci])) return null;
     return { at: +o.at || 0, stages: Object.keys(s.best).length, credits: s.credits, seasons: 1 + (s.seasons || []).length };
   },
   takeProgress(o) {

@@ -8,7 +8,8 @@ const TODS = ['day', 'sunset', 'dusk', 'night'], WEATHERS = ['clear', 'rain', 's
 // ----- codes -----
 // A letter and 14 characters of 5 bits each, as T1234-56789-ABCDE. T is a track: what was asked for and the seed that
 // gave it, not the road itself. S is a season: its number and seed. Both end in a check for typing mistakes and a check
-// on the finished road, because changing the generator can turn an old code into a different road.
+// on the finished road, because changing the generator can turn an old code into a different road. A track from the
+// editor has a longer code starting with E, which holds every piece of it (67_editor.js).
 const Codes = {
   ABC: '0123456789ABCDEFGHJKMNPQRSTVWXYZ', // no I, L, O or U
   pack(fields) { return fields.reduce((n, [v, bits]) => (n << BigInt(bits)) | BigInt(v), 0n); },
@@ -39,12 +40,12 @@ const Codes = {
         return { track: { country: COUNTRIES[ci].id, length, twisty, jumps: jumps === 31 ? null : jumps, hairpins: hairpins === 15 ? null : hairpins, tod: TODS[Math.floor(sky / 5)], weather: WEATHERS[sky % 5], seed }, road };
       }
     }
-    return null;
+    return Editor.read(up);
   },
 };
 
 const Tracks = {
-  mine: [], tries: [], day: null, // the player's tracks, the workshop's latest, and today's stage
+  mine: [], tries: [], day: null, trial: null, // trial: the editor's track, not kept yet; the player's tracks, the workshop's latest, and today's stage
   // a stage the game can load, from the plain data that is saved
   stage(row, free) {
     const ci = COUNTRIES.findIndex((c) => c.id === row.country);
@@ -58,7 +59,7 @@ const Tracks = {
   isMine(id) { return this.mine.some((s) => s.id === id); },
   // times and ghosts of tracks that are gone: workshop tries nobody kept, deleted tracks, earlier days
   prune() {
-    const keep = new Set(this.mine.concat(this.tries, this.day || []).map((s) => s.id)), gone = (id) => /^t\./.test(id) && !keep.has(id);
+    const keep = new Set(this.mine.concat(this.tries, this.day || [], this.trial || []).map((s) => s.id)), gone = (id) => /^t\./.test(id) && !keep.has(id);
     for (const part of [Save.d.best, Save.d.paidMedal]) for (const id of Object.keys(part)) if (gone(id)) delete part[id];
     try { for (const k of Object.keys(localStorage)) for (const head of [GHOST_KEY, FRIEND_KEY]) if (k.startsWith(head) && gone(k.slice(head.length))) localStorage.removeItem(k); } catch (e) { /* storage blocked */ }
   },
@@ -68,6 +69,7 @@ const Tracks = {
     return { id: this.idOf(r), country: r.country, script, par, tod: r.tod, weather: r.weather, code: Codes.track(r, script),
       name: a[Math.floor(rnd() * a.length)] + b[Math.floor(rnd() * b.length)], blurb: stageLine(buildTrack(script, c.surf, c.width), [r.tod, r.weather], rnd) };
   },
+  idIn(got) { return got.built ? Editor.idOf(got.built) : this.idOf(got.track); }, // the id of the track in a code that was read
   idOf(r) { return 't.' + Codes.recipe(r).toString(36); },
   options(r) { return { country: r.country, length: TRACK_LENGTHS[r.length][1], twisty: r.twisty, jumps: r.jumps == null ? undefined : r.jumps, hairpins: r.hairpins == null ? undefined : r.hairpins }; },
   base(r) { return { id: this.idOf(r), country: COUNTRIES.find((c) => c.id === r.country), tod: r.tod, weather: r.weather }; },
@@ -94,6 +96,7 @@ const Tracks = {
   },
   // rebuild a track from its code; null when this version of the game makes a different road from it
   fromCode(got) {
+    if (got.built) return Editor.fromCode(got);
     const r = got.track, script = Gen.makeScript(this.options(r), r.seed);
     if (!script || Codes.sum(script, 10) !== got.road) return null;
     const run = Gen.drive(Object.assign(this.base(r), { script }), Gen.LOOK[r.country].car);

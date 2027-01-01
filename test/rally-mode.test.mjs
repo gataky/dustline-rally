@@ -2,7 +2,7 @@ import { gameTest, assert, PHONE, finish, fits, press, racing, reload, show, tex
 
 gameTest('rally mode from start to finish', async (open) => {
   const p = await open();
-  await show(p, 'rally', 0); await press(p, 'event'); await press(p, 'beginevent'); await racing(p);
+  await show(p, 'rally', 0); await press(p, 'event'); await press(p, 'beginevent'); await press(p, 'runevent'); await racing(p);
   assert.ok(await p.evaluate(() => !document.getElementById('h-dmg').hidden && Save.d.event.started));
   await p.evaluate(() => { const a = G.run.car.a; hurtCar(G.run, 200, -Math.cos(a), -Math.sin(a), FX); hurtCar(G.run, 285, -Math.sin(a), Math.cos(a), FX); });
   const d = await p.evaluate(() => ({ ...G.run.dmg, slower: G.run.car.spec.power < CAR_BY_ID.pikku.power }));
@@ -31,7 +31,7 @@ gameTest('rally mode from start to finish', async (open) => {
   await press(p, 'eventend'); assert.match(await p.textContent('.rtime .big'), /\d:\d\d/);
   await press(p, 'rally'); assert.match(await text(p), /Best: P/);
 
-  await press(p, 'event'); await press(p, 'beginevent'); await racing(p); await p.keyboard.press('Escape'); await press(p, 'quit');
+  await press(p, 'event'); await press(p, 'beginevent'); await press(p, 'runevent'); await racing(p); await p.keyboard.press('Escape'); await press(p, 'quit');
   await press(p, 'retire'); assert.ok(await p.evaluate(() => !!Save.d.event), 'retiring asks first');
   await press(p, 'retire'); assert.ok(await p.evaluate(() => !Save.d.event && UI.screen() === 'rally'));
   await p.evaluate(() => UI.startStage('fi1')); await racing(p);

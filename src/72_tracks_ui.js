@@ -10,15 +10,16 @@
   const SKY_NAME = { clear: { day: 'Day', sunset: 'Sunset', dusk: 'Dusk', night: 'Night' }, rain: 'Rain', fog: 'Fog', snow: 'Snow', sand: 'Sandstorm' };
   const skyName = ([tod, wx]) => (wx === 'clear' ? SKY_NAME.clear[tod] : (tod === 'day' ? '' : SKY_NAME.clear[tod] + ', ') + (tod === 'day' ? SKY_NAME[wx] : SKY_NAME[wx].toLowerCase()));
 
+  UI.skyName = skyName;
   UI.SCREENS.daily = () => {
     const s = Tracks.today(), c = s.country, run = Tracks.streak(), bs = Save.d.best[s.id];
     return screen('Daily stage', 'title', '<div class="plate rhead"><div class="band">' + UI.flagBand(c.id) + '</div><div class="in"><div><b>' + UI.dayName(s.date) + '</b><p>One new stage a day, the same for everyone. Medals pay prize money once.</p></div><span class="tag">' + c.name + '</span></div></div>' +
       UI.stageCard(s, 'Today', acts(UI.driveBtn(s), bs ? btn('share', s.id, 'Share') : '')) + (run ? '<p class="note" style="margin:0">' + (run === 1 ? '1 day' : run + ' days') + ' in a row' + (bs ? '' : '. Drive today to keep it going') + '.</p>' : ''));
   };
 
-  UI.SCREENS.tracks = () => screen('My tracks', 'title', '<button class="btn go stack" data-a="workshop">Make new tracks<small>Choose the country, length and twists</small></button>' +
-    '<form class="panel entry" id="entry"><label for="code">Have a code or a ghost file from a friend?</label><input id="code" type="text" maxlength="400" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="T1234-56789-ABCDE"><button class="btn sm" type="submit">Add</button><button class="btn sm" type="button" data-a="openfile">Open a file</button>' + (wrong ? '<div class="err" role="alert">' + wrong + '</div>' : '') + '</form>' +
-    (Tracks.mine.length ? '<div class="stages">' + Tracks.mine.map((s) => UI.stageCard(s, s.country.name, acts(UI.driveBtn(s), btn('share', s.id, 'Share'), asking === s.id ? btn('drop', s.id, 'Delete?', ' sure') : btn('askdrop', s.id, 'Delete')))).join('') + '</div>' : '<p class="note" style="margin:0">Tracks you keep, and tracks from friends, show up here.</p>'));
+  UI.SCREENS.tracks = () => screen('My tracks', 'title', '<button class="btn go stack" data-a="workshop">Make new tracks<small>Choose the country, length and twists</small></button><button class="btn stack" data-a="editor">Build a track<small>Piece by piece, in the track editor</small></button>' +
+    '<form class="panel entry" id="entry"><label for="code">Have a code or a ghost file from a friend?</label><input id="code" type="text" maxlength="700" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="T1234-56789-ABCDE"><button class="btn sm" type="submit">Add</button><button class="btn sm" type="button" data-a="openfile">Open a file</button>' + (wrong ? '<div class="err" role="alert">' + wrong + '</div>' : '') + '</form>' +
+    (Tracks.mine.length ? '<div class="stages">' + Tracks.mine.map((s) => UI.stageCard(s, s.country.name, acts(UI.driveBtn(s), btn('share', s.id, 'Share'), Editor.draftOf(s.code) ? btn('edtrack', s.id, 'Edit') : '', asking === s.id ? btn('drop', s.id, 'Delete?', ' sure') : btn('askdrop', s.id, 'Delete')))).join('') + '</div>' : '<p class="note" style="margin:0">Tracks you keep, and tracks from friends, show up here.</p>'));
   UI.AFTER.tracks = () => { $('code').value = typed; $('entry').addEventListener('submit', (e) => { e.preventDefault(); useCode($('code').value); }); };
 
   UI.SCREENS.workshop = () => {

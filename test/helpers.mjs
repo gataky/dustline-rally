@@ -16,6 +16,15 @@ const browsers = {};
 const browser = (name) => (browsers[name] = browsers[name] || playwright[name].launch());
 test.after(async () => { for (const b of Object.values(browsers)) await (await b).close(); });
 
+// Behind the menus the game keeps driving a demo. Drawing it takes most of the computer's time in a test, so there it gets
+// one frame in six. Stages, replays and everything else run at full speed.
+const calmMenus = () => {
+  const raf = window.requestAnimationFrame.bind(window); let skip = 0;
+  const idle = () => { try { return G.state === 'attract'; } catch (e) { return false; } }; // false while the page is loading
+  // only the game's own loop, frame() in 90_main.js: Playwright waits for frames too
+  window.requestAnimationFrame = (fn) => raf(fn.name !== 'frame' ? fn : function next(t) { if (idle() && ++skip % 6) raf(next); else fn(t); });
+};
+
 // A test of the game. open(options) gives a page with the game running; each has its own empty storage.
 // The test also fails on any error in the page. A failed test leaves pictures in test/failed/.
 export function gameTest(name, run) {
@@ -28,6 +37,7 @@ export function gameTest(name, run) {
       page.setDefaultTimeout(60000);
       page.on('pageerror', (e) => errors.push(String(e.stack || e).slice(0, 500)));
       if (blockNetwork) await page.route(/^https?:/, (r) => { errors.push('asked for ' + r.request().url()); return r.abort(); });
+      await page.addInitScript(calmMenus);
       if (init) await page.addInitScript(init);
       if (save) await page.addInitScript((s) => { if (!localStorage.getItem('dustline.save.v1')) localStorage.setItem('dustline.save.v1', s); }, JSON.stringify(save));
       if (day) await page.clock.setFixedTime(new Date(day));

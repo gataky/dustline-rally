@@ -116,6 +116,26 @@ input[type=text]:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 @media (max-width:420px){#h-dmg{top:calc(var(--st) + 264px)}}
 @media (max-height:480px){#h-dmg{top:calc(var(--st) + 120px);padding:3px 5px 1px;line-height:1}#h-dmg em{margin-bottom:2px}#h-dmg i{height:4px;margin:1px 0 3px}}
 
+/* driving school, grudge match, forecast */
+#h-coach{position:absolute;left:50%;top:calc(var(--st) + 96px);transform:translateX(-50%);max-width:min(74vw,420px);background:var(--sun);color:#221a00;font-weight:700;font-size:17px;line-height:1.2;text-align:center;padding:7px 13px;border-radius:3px;width:max-content;box-sizing:border-box}
+@media (max-width:420px){#h-coach{top:calc(var(--st) + 166px);max-width:calc(100vw - 2*var(--gr) - 190px);font-size:16px}}
+@media (max-height:480px){#h-coach{top:calc(var(--st) + 74px);font-size:15px;padding:4px 10px}}
+.dlg .say{color:var(--paper);font-size:17px}
+.grudge b{display:flex;align-items:center;font-family:var(--disp);font-weight:800;font-size:26px;line-height:1;text-transform:uppercase}.grudge p{margin:6px 0 0;font-weight:600}.grudge .how{color:var(--sun)}
+.fl{display:inline-flex;width:16px;height:11px;margin-right:7px;border-radius:1px;overflow:hidden;flex:none}.opt b .fl{vertical-align:1px;margin-right:4px}
+.tmenu .row .btn{padding:8px 6px;white-space:nowrap}
+.opt.tyrepick{display:block}.opt.tyrepick>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}.set .tyrepick .btn{width:100%;padding:8px 6px}.tyrepick .btn.on{border-color:var(--sun);color:var(--sun)}
+.fore p{margin:4px 0 0;font-weight:500;font-size:15px}.fore p b{font-size:17px}
+
+/* track editor */
+.edit{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;align-items:start}.edit>*{min-width:0}
+.edmap{position:relative;height:min(52vh,430px)}.edmap canvas{width:100%;height:100%;display:block;cursor:pointer}.edmap span{position:absolute;left:10px;bottom:8px;font-weight:700;font-size:14px;color:var(--mute);pointer-events:none}
+.edside{display:flex;flex-direction:column;gap:8px}.edbar{display:flex;gap:8px;align-items:center}.edbar>.btn{flex:1}.edbar>.btn[data-a=edmove]{flex:none;width:50px;font-size:30px;padding:0 0 4px}.edbar>span{flex:1;min-width:0;text-align:center;font-weight:700}
+.edpick{padding:10px;display:flex;flex-direction:column;gap:10px}.edpick .note{margin:0}.edpick .seg button{flex:1;min-width:0;padding:8px 4px}.edrow{display:flex;gap:8px;flex-wrap:wrap}.edrow .seg{flex:1 1 130px}
+.edadd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.edadd .btn{padding:8px 4px}
+.edsay,.edgo,.edit>.form{grid-column:1/-1}.edsay{margin:0;min-height:1.3em;font-size:15px}
+@media (max-width:760px) and (min-height:481px){.edit{grid-template-columns:minmax(0,1fr)}.edmap{height:min(36vh,300px)}}
+
 /* developer panel */
 .devs{flex-wrap:wrap}.devs>div:first-child{flex:1 1 100%}.devs .acts{width:100%}.set .btn.sm{flex:none}.devs .acts .btn{flex:1 1 auto}
 
@@ -147,7 +167,7 @@ table.board td:first-child{font-family:var(--disp);font-weight:900;font-size:20p
 table.board td.t{text-align:right;font-variant-numeric:tabular-nums}
 table.board td.g{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
 table.board tr.you td{background:var(--hot);color:#16110c;border-color:transparent}table.board tr.you td:first-child,table.board tr.you td.g{color:#16110c}
-table.board .fl{display:inline-flex;width:16px;height:11px;margin-right:7px;vertical-align:-1px;border-radius:1px;overflow:hidden}.fl i{flex:1}
+table.board .fl{vertical-align:-1px}.fl i{flex:1}
 .side{padding:12px}.side h3{font-family:var(--pix);font-size:10px;color:var(--mute);margin:0 0 6px;font-weight:400;letter-spacing:.06em;text-transform:uppercase}
 .note{font-size:13px;color:var(--mute);font-weight:500;margin:8px 0 0}
 .carpick{display:flex;align-items:center;gap:10px;padding:8px 12px}

@@ -31,8 +31,10 @@ function stepCar(run, car, inp, dt, fx) {
   let lat = su.lat, trac = su.trac, drag = su.drag, bump = su.bump;
   if (S.shoulder) { lat *= 0.92; drag += 0.12; bump = Math.max(bump, 0.5); }
   if (su.dust) { lat *= sp.loose; trac = Math.min(1, trac * sp.loose); if (S.surf === SURF.rough || S.surf === SURF.sand) drag /= sp.loose; }
-  if (run.wet && S.surf === SURF.tarmac) { lat *= 0.84; trac *= 0.92; }
-  if (run.wet && S.surf === SURF.cobble) { lat *= 0.74; }
+  const wet = run.cond ? (run.cond.rain ? run.cond.wet : 0) : run.wet ? 1 : 0; // in rally mode the road can be half wet
+  if (wet && S.surf === SURF.tarmac) { lat *= 1 - 0.16 * wet; trac *= 1 - 0.08 * wet; }
+  if (wet && S.surf === SURF.cobble) { lat *= 1 - 0.26 * wet; }
+  if (run.cond) { const g = Cond.grip(run.cond, S.surf); lat *= g; trac *= g; }
   car.water = S.water;
   if (S.water === 1) { drag += 1.1; }
   car.surf = S.surf; car.shoulder = S.shoulder;
@@ -65,7 +67,7 @@ function stepCar(run, car, inp, dt, fx) {
     vf -= vf * (0.01 + (drag > 0.5 ? drag * 1.6 : drag * 0.15)) * dt; // road surfaces cost a little top speed; off road and water cost a lot
     if (car.thr === 0 && car.brk === 0) vf -= sign(vf) * Math.min(Math.abs(vf), 14 * dt);
     // sideways grip
-    const loose = su.dust || S.surf === SURF.ice ? 1 : (run.wet ? 0.5 : 0);
+    const loose = su.dust || S.surf === SURF.ice ? 1 : 0.5 * wet;
     let latMax = 640 * lat * sp.grip * gripAtSpeed(Math.abs(vf), loose);
     if (car.hb) latMax *= 0.3;
     // once the tyres let go they hold less than they did just before: a slide carries on until the car slows or straightens
@@ -228,7 +230,9 @@ function stepRun(run, inp, fx) {
     inp = { steer: clamp(-car.d * 0.03 - angDiff(car.a, tr.a[clamp(car.fi | 0, 0, tr.n - 1)]) * 2, -1, 1), thr: 0, brk: car.speed > 4 ? 0.7 : 0, hb: false };
   }
   const pfi = car.fi;
+  if (run.cond) Cond.step(run, fx);
   stepCar(run, car, inp, dt, fx);
+  if (run.watch) run.watch(run, inp);
   if (run.state === 'run') {
     if (car.speed > run.topSpeed) run.topSpeed = car.speed;
     if (car.air) run.airT += dt;
@@ -280,14 +284,14 @@ function botDrive(run, skill, out) {
   // speed plan
   let allow = 1e9;
   const B = 135, i0 = Math.floor(car.fi);
-  const wet = run.wet;
+  const wet = run.cond ? (run.cond.rain ? run.cond.wet : 0) : run.wet ? 1 : 0;
   for (let j = 0; j < 150; j++) {
     const i = i0 + j; if (i >= tr.n - 1) break;
     let k = 0; for (let m = -2; m <= 2; m++) k += Math.abs(tr.k[clamp(i + m, 0, tr.n - 1)]); k /= 5;
     const su = SURFS[tr.surf[i]];
-    let lat = su.lat * (su.dust ? sp.loose : 1); if (wet && su.id === 0) lat *= 0.84;
+    let lat = su.lat * (su.dust ? sp.loose : 1); if (wet && su.id === 0) lat *= 1 - 0.16 * wet; if (run.cond) lat *= Cond.grip(run.cond, su.id);
     let vc = k > 0.0006 ? Math.sqrt(640 * lat * sp.grip * 0.86 * skill / k) : 1e9;
-    const lo = su.dust || su.id === 5 ? 1 : (wet ? 0.5 : 0), g0 = 640 * lat * sp.grip * (1 - 0.14 * lo) * (BOTP.marg - BOTP.margLo * lo) * skill / k;
+    const lo = su.dust || su.id === 5 ? 1 : 0.5 * wet, g0 = 640 * lat * sp.grip * (1 - 0.14 * lo) * (BOTP.marg - BOTP.margLo * lo) * skill / k;
     if (vc < 1e8) for (let q = 0; q < 3; q++) vc = Math.sqrt(g0 * gripAtSpeed(vc, lo));
     if (k > 0.0006) { const yq = 3.35 * sp.steer * 0.8 / k; vc = Math.min(vc, 215 * (Math.sqrt(1 + 4 * yq / 430) - 1)); } // the steering lock runs out before the grip does in tight corners
     { const ka = tr.k[clamp(i - 7, 0, tr.n - 1)], kb = tr.k[clamp(i + 7, 0, tr.n - 1)]; if (ka * kb < 0 && Math.min(Math.abs(ka), Math.abs(kb)) > 1 / 260) vc *= 0.87; } // a flick from one side to the other needs room for the car to swing
@@ -307,11 +311,14 @@ function botDrive(run, skill, out) {
   if (car._rev > 0) { car._rev -= DT; out.thr = 0; out.brk = 1; out.steer = -out.steer; }
   return out;
 }
-function botTime(stage, carId, skill) {
+// setup(run) can change the run before it starts. bad: where on the road the first hit or rescue was, or -1
+function botTime(stage, carId, skill, setup) {
   const W = buildWorld(stage), run = makeRun(W, carId, 0), inp = { steer: 0, thr: 0, brk: 0, hb: false };
-  let n = 0;
-  while (run.state !== 'done' && n < 120 * 400) { botDrive(run, skill, inp); stepRun(run, inp, null); n++; if (run.car.speed < 3 && run.state === 'run' && n % 1200 === 0 && run.car._lastFi === Math.round(run.car.fi)) resetCar(run, 0); if (n % 1200 === 0) run.car._lastFi = Math.round(run.car.fi); }
-  return { t: run.finishT, hits: run.hits, resets: run.resets, done: run.state === 'done', top: run.topSpeed };
+  let n = 0, bad = -1;
+  if (setup) setup(run);
+  while (run.state !== 'done' && n < 120 * 400) { botDrive(run, skill, inp); stepRun(run, inp, null); n++; if (run.car.speed < 3 && run.state === 'run' && n % 1200 === 0 && run.car._lastFi === Math.round(run.car.fi)) resetCar(run, 0); if (n % 1200 === 0) run.car._lastFi = Math.round(run.car.fi); if (bad < 0 && (run.hits || run.resets)) bad = run.car.fi; }
+  if (bad < 0 && run.state !== 'done') bad = run.car.fi;
+  return { bad, t: run.finishT, hits: run.hits, resets: run.resets, done: run.state === 'done', top: run.topSpeed };
 }
 
 // ghost packing

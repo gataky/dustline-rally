@@ -6,7 +6,7 @@
 // The first change puts the real progress (save and ghosts) aside; Restore brings it back.
 const Dev = (() => {
   const BACKUP = 'dustline.dev.backup', FINISH = { win: 1, mid: 1.22 }; // times as a share of the reference time
-  const D = { on: false };
+  const D = { on: false, change: 0 }; // change: in rally mode the weather always changes
   let level = 'win';
   const isOn = () => /^#dev\b/.test(location.hash) || !!document.querySelector('script[src^="src/"]');
   const ghostKeys = () => Object.keys(localStorage).filter((k) => k.startsWith(GHOST_KEY) || k.startsWith(FRIEND_KEY));
@@ -45,6 +45,7 @@ const Dev = (() => {
     return '<section class="screen">' + UI.bar('Developer', paused ? 'pause' : 'title') + '<div class="scroll"><div class="set">' +
       (paused ? opt('Finish this stage', 'The robot drives the rest at once, then you see the real results', btn('stage', 'Finish')) : '') +
       opt('Robot driver', 'Drives every stage you start, at normal speed', seg([['auto1', 'On'], ['auto0', 'Off']], G.auto ? 'auto1' : 'auto0')) +
+      opt('Rally mode weather', 'Changes on every stage, whatever the forecast says', seg([['wx1', 'Always'], ['wx0', 'As it comes']], D.change ? 'wx1' : 'wx0')) +
       '<div class="panel opt devs"><div><b>Season ' + sn.n + '</b><span>' + mc.drove + '/21 stages' + (sb.rallies ? ', P' + sb.pos + ' after ' + sb.rallies + ' of 7 rallies' : '') + '. Stages you have driven keep their times</span></div><div class="acts">' +
         btn('rally', 'Finish next rally', full) + btn('almost', 'Finish all but one stage', mc.drove >= 20) + btn('season', 'Finish season', full) + btn('clear', 'Clear results', !mc.drove) + '</div></div>' +
       opt('Times to give', 'Win is first place. Mid-table is about fourth', seg([['win', 'Win'], ['mid', 'Mid-table']], level)) +
@@ -56,6 +57,7 @@ const Dev = (() => {
   const fmtNum = (n) => Math.round(n).toLocaleString('en-GB');
   D.act = (v) => {
     if (v === 'win' || v === 'mid') { level = v; return UI.show('dev'); }
+    if (v === 'wx0' || v === 'wx1') { D.change = +v[2]; return UI.show('dev'); }
     if (v === 'auto0') { G.auto = 0; return UI.show('dev'); }
     if (v === 'keep') { localStorage.removeItem(BACKUP); UI.show('dev'); return UI.toast('Progress kept'); }
     if (v === 'restore') { restore(); UI.refresh(); UI.show('title'); return UI.toast('Progress restored'); }

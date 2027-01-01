@@ -173,40 +173,47 @@ function modelGlow(m) {
 // ----- weather -----
 const wx = { n: 0, x: new Float32Array(160), y: new Float32Array(160), s: new Float32Array(160) };
 function initWeather(kind) {
-  wx.kind = kind; wx.n = kind === 'rain' ? 110 : kind === 'snow' ? 120 : kind === 'sand' ? 70 : 0;
+  wx.kind = kind; wx.level = 1; wx.n = kind === 'rain' ? 110 : kind === 'snow' ? 120 : kind === 'sand' ? 70 : 0;
   for (let i = 0; i < wx.n; i++) { wx.x[i] = Math.random() * 1000; wx.y[i] = Math.random() * 1000; wx.s[i] = 0.5 + Math.random(); }
 }
+// weather that comes and goes, and light that fades, during a stage
+function showConditions(G) {
+  const q = G.run.cond, [kind, level] = Cond.skyAt(q.plan, q.p);
+  if (kind !== wx.kind) initWeather(kind);
+  wx.level = level; G.W.tod = Cond.lightAt(q.plan, q.p, q.light);
+}
 function drawWeather(ctx, dt, t, car) {
-  const W = V.W, H = V.H, kind = wx.kind;
+  const W = V.W, H = V.H, kind = wx.kind, n = Math.round(wx.n * wx.level);
   if (kind === 'fog') {
+    ctx.globalAlpha = wx.level;
     const g = ctx.createLinearGradient(0, 0, 0, V.ay);
     g.addColorStop(0, 'rgba(216,224,228,0.9)'); g.addColorStop(0.55, 'rgba(216,224,228,0.45)'); g.addColorStop(1, 'rgba(216,224,228,0.1)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, V.ay);
     ctx.fillStyle = 'rgba(216,224,228,0.1)'; ctx.fillRect(0, V.ay, W, H - V.ay);
-    return;
+    ctx.globalAlpha = 1; return;
   }
   if (!wx.n) return;
   // the world sliding under the camera pushes the flakes the other way
   const rx = -(car.vx * cam.cs - car.vy * cam.sn) * dt * 0.5, ry = -(car.vx * cam.sn + car.vy * cam.cs) * SQ * dt * 0.5;
   if (kind === 'rain') {
     ctx.fillStyle = 'rgba(190,210,235,0.55)';
-    for (let i = 0; i < wx.n; i++) {
+    for (let i = 0; i < n; i++) {
       wx.x[i] += (-40 * dt + rx) ; wx.y[i] += (520 * wx.s[i]) * dt + ry;
       const x = ((wx.x[i] % W) + W) % W, y = ((wx.y[i] % H) + H) % H;
       ctx.fillRect(x | 0, y | 0, 1, 5 + (wx.s[i] * 3 | 0));
     }
-    ctx.fillStyle = 'rgba(60,80,110,0.12)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(60,80,110,' + 0.12 * wx.level + ')'; ctx.fillRect(0, 0, W, H);
   } else if (kind === 'snow') {
-    for (let i = 0; i < wx.n; i++) {
+    for (let i = 0; i < n; i++) {
       wx.x[i] += (Math.sin(t * 1.3 + i) * 14 - 10) * dt + rx; wx.y[i] += 46 * wx.s[i] * dt + ry;
       const x = ((wx.x[i] % W) + W) % W, y = ((wx.y[i] % H) + H) % H;
       ctx.fillStyle = wx.s[i] > 1.1 ? 'rgba(255,255,255,0.95)' : 'rgba(235,242,250,0.7)';
       const s = wx.s[i] > 1.2 ? 2 : 1; ctx.fillRect(x | 0, y | 0, s, s);
     }
   } else if (kind === 'sand') {
-    ctx.fillStyle = 'rgba(226,170,96,0.2)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(226,170,96,' + 0.2 * wx.level + ')'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = 'rgba(250,214,150,0.5)';
-    for (let i = 0; i < wx.n; i++) {
+    for (let i = 0; i < n; i++) {
       wx.x[i] += 420 * wx.s[i] * dt + rx; wx.y[i] += 40 * dt + ry;
       const x = ((wx.x[i] % W) + W) % W, y = ((wx.y[i] % H) + H) % H;
       ctx.fillRect(x | 0, y | 0, 6 + (wx.s[i] * 6 | 0), 1);
@@ -281,7 +288,7 @@ function renderFrame(G, dt) {
     for (let i = 0; i < nObj; i++) { const o = _item[i]; drawBakedShadow(sx2, models[om[o]], _dx[i], _dy[i], world.orot[o] + cam.phi); }
     for (let i = 0; i < debris.length; i++) { const d = debris[i]; drawBakedShadow(sx2, d.m, scrX(d.x, d.y) + d.z * SH_DX, scrY(d.x, d.y) + d.z * SH_DY, d.rot + cam.phi); }
     if (car.sink < 0.2) drawStackShadowLive(sx2, car.model, csx, csy, car.a + cam.phi, car.z);
-    ctx.globalAlpha = dark ? 0.16 : (world.stage.weather === 'fog' || world.stage.weather === 'rain' ? 0.2 : 0.3);
+    ctx.globalAlpha = dark ? 0.16 : (wx.kind === 'fog' || wx.kind === 'rain' ? 0.2 : 0.3);
     ctx.drawImage(V.sh, 0, 0);
     ctx.globalAlpha = 1;
   }

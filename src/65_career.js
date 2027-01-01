@@ -8,7 +8,7 @@ const UNLOCK_POS = 5;
 function defaultSave() {
   return {
     v: 1, credits: 0, owned: { pikku: 1 }, car: 'pikku', paint: {}, best: {}, paidMedal: {}, paidRally: {}, seen: {}, scoreV: 3, open: 0, seasons: [], tracks: [], day: null, daily: {},
-    tune: {}, levels: {}, goals: {}, event: null, events: {}, paidEvent: {}, name: '',
+    tune: {}, levels: {}, goals: {}, event: null, events: {}, paidEvent: {}, name: '', plain: {}, grudge: {}, school: {}, draft: null,
     set: { vol: 0.8, music: 1, voice: 1, notes: 1, cam: 'fixed', camV: 2, auto: null, vib: 1, gfx: 1, mph: 0, ghost: 1, steer: 'buttons', assist: 1 },
     stats: { runs: 0, dist: 0, air: 0, hits: 0, time: 0, resets: 0, drift: 0, top: 0 }, stamp: 0,
   };
@@ -26,6 +26,11 @@ const Save = {
     const d = defaultSave();
     for (const k in o) if (k === 'set' || k === 'stats') Object.assign(d[k], o[k]); else d[k] = o[k];
     if (!d.set.camV) { d.set.camV = 2; d.set.cam = 'fixed'; } // version 3 made the fixed view the default
+    if (!o.plain) { // from before the rivals had characters: seasons already driven in keep the rivals they had
+      d.plain = {}; const ids = Object.keys(d.best || {});
+      if (ids.some((id) => STAGE_BY_ID[id] && STAGES.includes(STAGE_BY_ID[id]))) d.plain.s1 = 1;
+      for (const q of Array.isArray(d.seasons) ? d.seasons : []) if (q && q.key && ids.some((id) => id.startsWith(q.key + '-'))) d.plain[q.key] = 1;
+    }
     this.d = d; Seasons.sync(d.seasons); Tracks.sync(d);
     if (!(o.scoreV >= 3)) { // version 9 changed the handling: old times no longer compare, so they are cleared. Open rallies, cars and credits stay.
       let open = d.open || 0;
@@ -90,19 +95,11 @@ function parOf(stage) { return stage.par || (typeof PARS !== 'undefined' && PARS
 function stage_lenGuess(stage) { return 60; }
 function medalTimes(stage) { const p = parOf(stage); return [p * 1.4, p * 1.2, p * 1.07]; } // bronze, silver, gold
 function medalFor(stage, t) { const m = medalTimes(stage); return t <= m[2] ? 3 : t <= m[1] ? 2 : t <= m[0] ? 1 : 0; }
-function rivalTime(stage, ri) {
-  const r = RIVALS[ri], p = parOf(stage);
-  const wob = (hashf(ri * 7 + 1, stage.no * 13 + 5, 99) - 0.5) * 0.05;
-  // every driver has a home rally
-  const home = r.flag === stage.country.id ? -0.025 : 0;
-  return p * (r.pace + wob + home) * paceOf(stage.season);
-}
+// rivalTime and rivalOut are in 63_rivals.js
 function stageBoard(stage, myT) {
-  const rows = RIVALS.map((r, i) => ({ name: r.name, flag: r.flag, t: rivalTime(stage, i) }));
+  const rows = RIVALS.map((r, i) => ({ name: r.name, flag: r.flag, t: rivalTime(stage, i), out: rivalOut(stage, i) ? 'Out' : '' }));
   if (myT != null) rows.push({ name: 'You', you: true, t: myT });
-  rows.sort((a, b) => a.t - b.t);
-  rows.forEach((r, i) => { r.pos = i + 1; r.gap = r.t - rows[0].t; });
-  return rows;
+  return rank(rows);
 }
 // the functions below look at one season: the one on screen unless told otherwise
 const stagesOf = (country, sn) => (sn || Seasons.cur).rallies[COUNTRIES.indexOf(country)];
@@ -110,10 +107,10 @@ const stagesOf = (country, sn) => (sn || Seasons.cur).rallies[COUNTRIES.indexOf(
 function rallyBoard(country, sn) {
   const best = Save.d.best, stages = stagesOf(country, sn), done = stages.filter(s => best[s.id]);
   if (!done.length) return null;
-  const rows = RIVALS.map((r, i) => ({ name: r.name, flag: r.flag, t: done.reduce((a, s) => a + rivalTime(s, i), 0) }));
+  const outs = rallyOuts(done[0].season, done[0].ci), last = Math.max(...done.map((s) => s.si));
+  const rows = RIVALS.map((r, i) => ({ name: r.name, flag: r.flag, t: done.reduce((a, s) => a + rivalTime(s, i), 0), out: outs[i] <= last ? 'SS' + (outs[i] + 1) : '' }));
   rows.push({ name: 'You', you: true, t: done.reduce((a, s) => a + best[s.id].t, 0) });
-  rows.sort((a, b) => a.t - b.t);
-  rows.forEach((r, i) => { r.pos = i + 1; r.gap = r.t - rows[0].t; });
+  rank(rows);
   return { rows, complete: done.length === stages.length, done: done.length, pos: rows.find(r => r.you).pos };
 }
 function rallyPos(country, sn) { const b = rallyBoard(country, sn); return b && b.complete ? b.pos : 0; }
@@ -121,7 +118,7 @@ function unlocked(ci, sn) { sn = sn || Seasons.cur; if (ci === 0 || (sn.n === 1 
 function seasonBoard(sn) {
   const pts = {}; RIVALS.forEach(r => pts[r.name] = 0); pts.You = 0;
   let rallies = 0;
-  for (const c of COUNTRIES) { const b = rallyBoard(c, sn); if (!b || !b.complete) continue; rallies++; b.rows.forEach(r => pts[r.name] += POINTS[r.pos - 1] || 0); }
+  for (const c of COUNTRIES) { const b = rallyBoard(c, sn); if (!b || !b.complete) continue; rallies++; b.rows.forEach(r => pts[r.name] += r.out ? 0 : POINTS[r.pos - 1] || 0); }
   const rows = Object.keys(pts).map(n => ({ name: n, you: n === 'You', pts: pts[n], flag: (RIVALS.find(r => r.name === n) || {}).flag }));
   rows.sort((a, b) => b.pts - a.pts || (a.you ? -1 : 1));
   rows.forEach((r, i) => r.pos = i + 1);
@@ -164,16 +161,17 @@ function bankRun(run) {
       if (posAfter < paidR) { add(c.rally + ' P' + posAfter, RALLY_PAY[posAfter - 1] - (paidR <= 8 ? RALLY_PAY[paidR - 1] : 0)); d.paidRally[payKey] = posAfter; }
     }
     out.unlockedNext = !nextWasOpen && stage.ci + 1 < COUNTRIES.length && unlocked(stage.ci + 1, sn);
+    out.grudge = Grudge.check(stage, add);
     const sb = seasonBoard(sn);
     out.champion = sb.complete && sb.pos === 1 && !(seasonBefore.complete && seasonBefore.pos === 1);
     out.seasonDone = sb.complete && !seasonBefore.complete;
   }
   out.friend = Files.friend(stage.id);
-  if (run.dmg) out.event = Rally.finish(run, add) || { more: true };
+  if (run.dmg) { out.event = Rally.finish(run, add) || { more: true }; out.call = Rally.call; }
   d.credits += out.credits;
   d.stats.runs++; d.stats.dist += run.W.track.length / 7.5 / 1000; d.stats.air += run.airT; d.stats.hits += run.hits; d.stats.time += t;
   d.stats.resets += run.resets; d.stats.drift += run.driftT; d.stats.top = Math.max(d.stats.top, run.topSpeed);
-  out.board = stageBoard(stage, t);
+  out.board = run.dmg && Rally.stage || stageBoard(stage, t);
   out.stagePos = out.board.find(r => r.you).pos;
   out.goals = Goals.check(run, out);
   Save.store();

@@ -84,9 +84,10 @@ function loadStage(stageId, carId, paint, opts) {
         if (G.W && G.W !== W) for (const ch of G.W.chunks.values()) ch.cv.width = 0;
         G.W = W; G.run = makeRun(W, carId, paint, opts.mode);
         if (opts.tune || opts.dmg) fitCar(G.run, opts.tune, opts.dmg);
+        if (opts.prepare) opts.prepare(G.run);
         G.attract = !!opts.attract;
         P.n = 0; debris.length = 0; G.acc = 0;
-        initWeather(stage.weather);
+        initWeather(stage.weather); if (G.run.cond) showConditions(G);
         updateCam(G.run, 0.016, true);
         // ground around the start
         const car = G.run.car; let k = 0; const list = [];
@@ -130,6 +131,7 @@ function stepGame(dt) {
     const al = G.acc / DT, jump = Math.hypot(car0.x - car0._px, car0.y - car0._py) > 20;
     if (!jump) { car0._rx = car0.x; car0._ry = car0.y; car0._ra = car0.a; car0._lerp = true; car0.x = lerp(car0._px, car0.x, al); car0.y = lerp(car0._py, car0.y, al); car0.a = car0._pa + angDiff(car0.a, car0._pa) * al; car0._lx = car0.x; car0._ly = car0.y; }
   }
+  if (run.cond) showConditions(G);
   carEffects(G, dt);
   stepParticles(dt); stepDebris(dt);
   updateCam(run, dt, false);

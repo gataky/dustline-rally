@@ -62,9 +62,10 @@ const Seasons = {
   // forget everything driven in a season
   clear(sn) {
     for (const s of sn.stages) { delete Save.d.best[s.id]; delete Save.d.paidMedal[s.id]; try { localStorage.removeItem(GHOST_KEY + s.id); localStorage.removeItem(FRIEND_KEY + s.id); } catch (e) { /* storage blocked */ } }
-    for (const c of COUNTRIES) for (const part of [Save.d.paidRally, Save.d.events, Save.d.paidEvent]) delete part[rallyKey(c, sn)];
+    for (const c of COUNTRIES) for (const part of [Save.d.paidRally, Save.d.events, Save.d.paidEvent, Save.d.grudge]) delete part[rallyKey(c, sn)];
     if (Save.d.event && Save.d.event.key === sn.key) Save.d.event = null;
     if (sn.n === 1) Save.d.open = 0;
+    delete Save.d.plain[sn.key]; // a fresh start gets the rivals with characters
     Save.store();
   },
   // delete a generated season, stages and all. Season 1 is part of the game and stays

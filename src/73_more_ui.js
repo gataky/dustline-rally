@@ -5,6 +5,16 @@
   const screen = (title, back, body) => '<section class="screen">' + UI.bar(title, back) + '<div class="scroll"><div class="wrap">' + body + '</div></div></section>';
   const opt = (title, text, right) => '<div class="panel opt"><div><b>' + title + '</b><span>' + text + '</span></div>' + (right || '') + '</div>';
   let sure = false, last = null, waiting = null, page = 0;
+  const worn = (q) => (q.wear ? Math.round(q.wear * 100) + '% worn' : 'New') + (q.dmg > 0 ? ', ' + Math.max(1, Math.round(q.dmg * 100)) + '% damaged' : '');
+  // the forecast for the next stage, and the tyres to choose from
+  function tyres(e, n) {
+    const s = Rally.stages(e)[n], q = Rally.plan(e, n), road = Rally.place(e, n), can = Rally.canFit(e), on = e.sets[e.fit];
+    e.sets[e.fit].dmg = e.dmg.tyres;
+    return '<div class="panel side fore"><h3>SS' + (n + 1) + ' forecast</h3><p><b>' + Cond.forecast(q) + '.</b></p><p>' + Cond.light(q) + '.</p><p>' + Cond.road(s, q, road.place, road.pos) + '.</p></div>' +
+      '<div class="set wide" id="tyres"><p class="note" style="margin:0 0 4px">Two sets of tyres for the whole rally. ' + (e.sets.length < TYRE_SETS ? 'One is still on the truck.' : can ? 'A new set can still be swapped for another kind.' : 'Both are in use.') + '</p>' +
+      e.sets.map((t, i) => opt(TYRE[t.type].name + ' tyres' + (i === e.fit ? ', on the car' : ''), TYRE[t.type].text + '. ' + worn(t), i === e.fit ? '' : '<button class="btn sm" data-a="oldtyres" data-v="' + i + '"' + (e.started ? ' disabled' : '') + '>Fit</button>')).join('') +
+      (can ? '<div class="panel opt tyrepick"><b>' + (on.wear ? 'Fit a new set' : 'Choose the kind') + '</b><div>' + TYRES.map((t) => '<button class="btn sm stack' + (!on.wear && on.type === t.id ? ' on' : '') + '" data-a="newtyres" data-v="' + t.id + '" aria-pressed="' + (!on.wear && on.type === t.id) + '">' + t.name + '<small>' + t.text + '</small></button>').join('') + '</div></div>' : '') + '</div>';
+  }
 
   // ----- rally mode -----
   UI.SCREENS.event = (ci) => {
@@ -12,8 +22,8 @@
     const e = Rally.ev;
     if (!e) {
       const c = COUNTRIES[page];
-      return screen('Rally mode', 'rally', '<div class="plate rhead"><div class="band">' + UI.flagBand(c.id) + '</div><div class="in"><div><b>' + c.name + '</b><p>Three stages in a row, one try at each. Hits damage the car, and the damage stays.</p></div></div></div>' +
-        '<div class="set wide">' + opt('Damage', 'Nose: less power, and a wrecked engine cuts out. Sides: slower steering. Tail: less grip') + opt('Service', REPAIRS + ' free repairs after each stage. More cost ' + LATE_REPAIR + ' seconds each') +
+      return screen('Rally mode', 'rally', '<div class="plate rhead"><div class="band">' + UI.flagBand(c.id) + '</div><div class="in"><div><b>' + c.name + '</b><p>Three stages in a row, one try at each. Read the forecast, choose your tyres, and look after the car.</p></div></div></div>' +
+        '<div class="set wide">' + opt('Tyres', 'Two sets for three stages. They wear, and the wrong kind costs seconds') + opt('Weather', 'Rain, fog or darkness can arrive in the middle of a stage') + opt('Damage', 'It stays until you repair it. Nose: less power, and a wrecked engine cuts out. Sides: slower steering. Tail: less grip') + opt('Service', REPAIRS + ' free repairs after each stage. More cost ' + LATE_REPAIR + ' seconds each') +
         opt('No second try', 'Leaving a stage costs ' + LATE_LEAVE + ' seconds, and a reset ' + LATE_RESET) + opt('Prize money', 'Up to ' + UI.fmtCr(EVENT_PAY[0]) + ' credits for the win. Stage medals count too') + '</div>' +
         '<button class="btn go stack" data-a="beginevent" data-v="' + page + '">Start the rally<small>in your ' + CAR_BY_ID[Save.d.car].name + '</small></button>');
     }
@@ -21,6 +31,7 @@
     const parts = PARTS.map((p) => { const v = e.dmg[p.id], pc = v > 0 ? Math.max(1, Math.round(v * 100)) : 0; return opt(p.hurt + (pc ? ': ' + pc + '% damaged' : ''), hurtText(p.id, e.dmg) + '<i class="life"><i style="width:' + pc + '%;background:' + hurtColor(v) + '"></i></i>', n && !e.started ? '<button class="btn sm" data-a="repair" data-v="' + p.id + '"' + (v > 0 ? '' : ' disabled') + '>Repair' + (e.free > 0 ? '' : ' +' + LATE_REPAIR + 's') + '</button>' : ''); }).join('');
     return screen(c.rally, 'title', '<div class="stages">' + Rally.stages(e).map((s, i) => '<div class="panel opt"><div><b>SS' + (i + 1) + ' ' + s.name + '</b><span>' + s.blurb + '</span></div><span class="etime num">' + (i < n ? fmtTime(e.times[i]) : i === n ? 'Next' : '') + '</span></div>').join('') + '</div>' +
       (e.started ? '<div class="news">You left SS' + (n + 1) + '. Starting it again costs ' + LATE_LEAVE + ' seconds.</div>' : '') +
+      tyres(e, n) +
       '<div class="set wide"><p class="note" style="margin:0 0 4px">' + CAR_BY_ID[e.car].name + (n && !e.started ? ' in service. ' + (e.free ? e.free + (e.free === 1 ? ' free repair' : ' free repairs') + ' left.' : 'More repairs cost ' + LATE_REPAIR + ' seconds each.') : '.') + (e.late ? ' ' + e.late + ' seconds added so far.' : '') + '</p>' + parts + '</div>' +
       '<div class="acts"><button class="btn go stack" data-a="runevent">Start SS' + (n + 1) + '<small>' + next.name + '</small></button><button class="btn' + (sure ? ' sure' : '') + '" data-a="retire">' + (sure ? 'Retire for good?' : 'Retire') + '</button></div>' +
       (b ? '<div class="panel side"><h3>After ' + n + ' of 3 stages</h3>' + UI.boardRows(b.rows, UI.timeCells) + '</div>' : ''));
@@ -29,6 +40,13 @@
     const c = COUNTRIES[last.ci];
     return screen(c.rally, 'rally', '<div class="plate rtime"><span class="pix">Rally mode · ' + c.name + '</span><div class="big">' + fmtTime(last.t) + '</div><div class="sub"><span class="chip' + (last.pos === 1 ? ' gold' : '') + '">P' + last.pos + ' of 8</span>' + (last.best ? '<span class="chip good">Your best</span>' : '') + (last.late ? '<span class="chip bad">+' + last.late + ' s added</span>' : '') + (last.iron ? '<span class="chip">No repairs, no resets</span>' : '') + '</div></div>' +
       '<div class="panel side"><h3>Final classification</h3>' + UI.boardRows(last.rows, UI.timeCells) + '</div><div class="acts"><button class="btn go" data-a="rally" data-v="' + last.ci + '">Back to ' + c.name + '</button></div>');
+  };
+
+  // ----- the rivals -----
+  UI.SCREENS.rivals = () => {
+    const on = lively(Seasons.cur);
+    return screen('The rivals', 'rallies', '<p class="note" style="margin:0">' + (on ? 'In each rally, one of them has a score to settle with you.' : 'You drove in season ' + Seasons.cur.n + ' before these drivers learned their tricks. It keeps its old rival times, so your results there stand. Newer seasons and rally mode have them as described here.') + '</p><div class="set wide">' +
+      RIVALS.map((r, i) => { return '<div class="panel opt"><div><b><span class="fl">' + UI.flagBand(r.flag) + '</span> ' + r.name + '</b><span>' + aboutRival(i) + '</span></div></div>'; }).join('') + '</div>');
   };
 
   // ----- goals and records -----
@@ -70,7 +88,10 @@
   Object.assign(UI.ACTIONS, {
     event(v) { sure = false; const e = Rally.ev; UI.show('event', e ? e.ci : v != null && v !== '' ? +v : undefined); },
     eventend() { UI.show('eventend'); },
-    beginevent(v) { Rally.begin(Seasons.cur, +v); UI.ACTIONS.runevent(); },
+    beginevent(v) { Rally.begin(Seasons.cur, +v); sure = false; UI.show('event', +v); },
+    newtyres(v) { sure = false; if (Rally.fitNew(v)) Audio2.buy(); UI.again(); },
+    oldtyres(v) { sure = false; Rally.fitOld(+v); UI.again(); },
+    rivals() { UI.show('rivals'); },
     runevent() { const e = Rally.ev; if (!e) return; Save.d.seen.help = 1; Rally.enter(); UI.startStage(Rally.next(e).id, { event: true }); },
     repair(v) { sure = false; if (Rally.repair(v)) Audio2.buy(); UI.again(); },
     retire() { if (!sure) { sure = true; UI.again(); return; } const ci = Rally.ev ? Rally.ev.ci : 0; sure = false; Rally.retire(); UI.show('rally', ci); UI.toast('Retired'); },
