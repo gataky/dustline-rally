@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const html = read('index.html');
-const css = '<style>\n' + read('src/style.css') + '</style>';
+const css = '<style>\n' + read('src/fonts.css') + read('src/style.css') + '</style>';
 // scripts are joined in the order index.html lists them
 const names = [...html.matchAll(/<script src="src\/([^"]+)"><\/script>/g)].map((m) => m[1]);
 const js = '<script>\n' + names.map((n, i) => {

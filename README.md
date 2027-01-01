@@ -77,4 +77,4 @@ Saving replaces that stage in `src/21_scripts.js` and its reference time in `src
 
 A new script needs a `<script>` line in `index.html`, in load order.
 Progress is saved in the browser, separately from the online version.
-Fonts load from Google Fonts; offline, fallback fonts are used.
+The game works fully offline. (Only when it is published on Claude does it also sync progress to the player's account.) Its fonts are embedded in `src/fonts.css`, with their license in `src/fonts-license.txt`; they cover Western European letters only.
