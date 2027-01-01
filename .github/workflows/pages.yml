@@ -1,4 +1,4 @@
-# Builds the game and publishes dist/site on GitHub Pages after every push to main.
+# After every push to main: tests the game, and if everything passes, publishes dist/site on GitHub Pages.
 # Needs Settings > Pages > Source: GitHub Actions, once.
 name: Publish
 on:
@@ -7,14 +7,36 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
-  publish:
+  test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run test:setup -- --with-deps
+      - run: npm test
+      # pictures of the screens where a test failed
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: failed-tests
+          path: test/failed
+          if-no-files-found: ignore
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}

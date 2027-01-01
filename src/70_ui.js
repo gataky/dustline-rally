@@ -357,7 +357,7 @@ const UI = (() => {
     const tc = $('turn');
     if (tc) { if (screen === 'champ') { const m = getModel('trophy'); bakeModel(m, 96); const c = tc.getContext('2d'); c.clearRect(0, 0, 96, 72); drawBaked(c, m, 48, 52, ang); } else drawCar(tc, CARS[garageIdx].id, Save.d.paint[CARS[garageIdx].id] || 0, ang); }
     if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
-    pollPad(); App.awake(G.state === 'race' || (G.state === 'replay' && !G.replay.paused));
+    pollPad(); App.awake((G.state === 'race' && screen === '') || (G.state === 'replay' && !G.replay.paused));
     if (!G.run || $('hud').hidden) return;
     const run = G.run, car = run.car, tr = G.W.track;
     $('h-time').textContent = fmtTime(run.state === 'done' ? run.finishT : run.t + run.penalty);

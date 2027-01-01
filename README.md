@@ -7,7 +7,7 @@ git clone git@github.com:gataky/dustline-rally.git
 cd dustline-rally
 ```
 
-Open `index.html` in a browser. There is nothing to install or build.
+Open `index.html` in a browser. There is nothing to install or build. (Only the automatic tests need a package.)
 
 ## Seasons
 
@@ -49,6 +49,21 @@ Press **Dev** on the title or pause screen, or the `` ` `` key. The panel can fi
 
 The panel is always there when running from `src/`. On the built page, add `#dev` to the address.
 
+## Automatic tests
+
+```sh
+npm install          # once: Playwright, which controls the browsers
+npm run test:setup   # once: downloads Chromium and WebKit for it
+npm test             # about two minutes
+```
+
+The tests in `test/` open the game in a real browser, press its buttons and let the robot drive. `node --test test/garage.test.mjs` runs one file. A failed test leaves pictures of the screen in `test/failed/`.
+
+Two kinds of change are meant to fail until you confirm them:
+
+- **Track generator**: old share codes would lead to other roads. To accept that, run `UPDATE_ROADS=1 npm test`.
+- **Handling**: medal times would no longer fit. Run `node tools/gen.js --retime all`, then `UPDATE_ROADS=1 npm test`, because the robot driver also decides which roads are good enough.
+
 ## Build
 
 `node build.mjs` joins everything into one shareable page, `dist/dustline-rally.html`, and makes the website in `dist/site`. It needs Node.js but no packages. `dist/` is generated, so it is not in git.
@@ -69,7 +84,7 @@ Saving replaces that stage in `src/21_scripts.js` and its reference time in `src
 
 ## Publish it, and install it on a phone
 
-Every push to `main` builds the game and publishes it at <https://gataky.github.io/dustline-rally/>, through `.github/workflows/pages.yml`. This needs **Settings > Pages > Source: GitHub Actions** set once in the repository.
+Every push to `main` runs the tests and, if they all pass, publishes the game at <https://gataky.github.io/dustline-rally/>, through `.github/workflows/pages.yml`. If one fails, the live game stays as it is; the run under **Actions** on GitHub shows which, with pictures. This needs **Settings > Pages > Source: GitHub Actions** set once in the repository.
 
 Open that address on a phone and tap **Install the game** on the title screen, or:
 

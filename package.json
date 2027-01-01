@@ -1,0 +1,13 @@
+{
+  "name": "dustline-rally",
+  "private": true,
+  "description": "Only the tests need this file. The game itself has no dependencies.",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node --test --test-concurrency=3 --test-timeout=300000 \"test/*.test.mjs\"",
+    "test:setup": "playwright-core install chromium webkit"
+  },
+  "devDependencies": {
+    "playwright-core": "1.49.1"
+  }
+}

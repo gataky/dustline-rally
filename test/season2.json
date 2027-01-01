@@ -1,0 +1,176 @@
+[
+  {
+    "n": 2,
+    "key": "s2.1oe91u5",
+    "stages": [
+      {
+        "script": "s120 r69,61 s40 l56,126 r48,141 s34 r34,121 l57,135 r55,122 l39,120 s51 s89 j s147 l49,117 r37,120 l35,121 s74 l52,319 s75 s125 j s135 r116,193 s40 c l49,318 s83 s64 l142,39 s85 r50,318 s37 s122 j s201 r28,307 s82 s50 x110 l110,83 s66 r109,76 s34 s133 j s124 r43,347 s70 s50 s70 b s80 r86,44 s55 c l34,97 r35,107 s30 r62,82 s79 s80 j s216 l22,239 s82 l66,76 s41 l33,366 s83 s96 j s106 l14,217 s50 l56,124 r40,129 s59 r63,259 s81 s54",
+        "par": 52.16,
+        "name": "Hirvilampi",
+        "tod": "day",
+        "weather": "clear",
+        "blurb": "Six crests and a bridge. Clear skies."
+      },
+      {
+        "script": "s120 r82,67 s35 l96,55 s44 r32,197 s47 r89,48 s52 s122 j s218 s169 l42,247 s42 l72,48 s26 l35,94 r58,113 l42,113 r40,94 l42,81 s37 s133 j s198 r27,257 s53 r41,220 s58 l48,301 s43 l35,89 r35,97 l54,119 r42,112 s48 c s82 j s211 r88,59 s61 s50 s70 b s80 r48,290 s20 s97 l154,40 s92 l64,217 s23 r75,56 s55 r66,278 s26 s114 j s149 r40,193 s44 l52,282 s43 r80,57 s30 l50,87 r35,104 l55,111 r55,97 l54,87 s40 s124 j s174 l37,92 r45,85 l51,109 r38,110 s18 c s50 v220 s220 l64,52 s23 s131 j s138 r106,62 s48 l90,46 s59 r57,88 l51,119 r47,119 s26 l49,119 r41,120 s31 s110 j s180 l83,52 s38 l87,69 s47 r95,42 s40 s154 l23,261 s25 r43,118 l40,104 r38,96 l43,120 s43 s87",
+        "par": 74.09,
+        "name": "Hallakoski",
+        "tod": "sunset",
+        "weather": "clear",
+        "blurb": "A hairpin and a village. Into the low sun."
+      },
+      {
+        "script": "s120 l23,278 s46 l72,52 s66 r109,56 s54 r58,255 s21 s110 j s171 l63,272 s45 r72,56 s40 s107 j s186 s292 l27,277 s48 s50 s70 b s80 l43,115 r45,118 l38,128 s21 l34,122 r56,94 l36,125 s46 s114 j s191 l107,55 s69 l40,92 r45,94 l37,103 s18 r42,116 l49,103 r49,112 s32 c s81 r151,40 s79 s102 j s161 l95,63 s30 r44,131 l36,120 r44,117 s34 l73,52 s70 s136 j s189 r46,114 l51,123 r44,92 l52,96 s62 s50 x110 l69,67 s58 r76,75 s35 s144 j s169 r99,69 s35 s50 v200 s200 r84,65 s42 s97 j s122 l44,247 s52 s50 s70 b s80 l57,114 r50,103 l49,105 s29 c r91,47 s55 l92,72 s44 s108 j s167 s206 l36,337 s52 s64 l157,35 s103 r107,165 s44 s115 j s158 r36,102 l51,128 r33,123 s32 s188 l26,238 s37 r61,342 s25 s112 j s125 r52,88 l47,95 r43,113 l48,90 s32 s179 l31,262 s36 s106",
+        "par": 86.66,
+        "name": "Kettukoski",
+        "tod": "dusk",
+        "weather": "clear",
+        "blurb": "Two hairpins and a village. The light is going."
+      },
+      {
+        "script": "s120 r39,90 l48,71 r56,97 l43,87 r49,90 s22 l95,45 s50 r66,50 s54 l37,80 r49,87 l57,94 s18 r96,45 s25 l87,56 s50 s74 r164,40 s108 l154,97 s41 s186 l20,227 s35 l84,56 s35 r106,43 s46 l98,56 s34 r63,42 s25 c r19,183 s38 l43,244 s48 l25,145 s38 r19,175 s23 l69,55 s54 s50 s70 b s80 r28,160 s50 s78 r163,43 s87 l83,50 s56 l23,245 s22 l75,39 s34 s50 x110 r91,45 s20 l74,42 s41 r44,70 l54,92 r54,102 l47,69 s18 s50 w42 tcobble v250 s250 ttarmac w46 r54,69 l40,88 r42,94 s31 c r81,53 s38 l88,44 s30 r65,207 s51 l53,75 r57,74 s21 l47,88 r56,92 l38,75 r48,82 l39,101 s19 s60 l147,40 s77 r20,254 s26 r64,46 s55 l43,70 r47,90 s22 l91,42 s30 r99,49 s43 r75,54 s37 l84,44 s33 s208 r35,251 s17 s89",
+        "par": 57.17,
+        "name": "Poggio del Lupo",
+        "tod": "day",
+        "weather": "rain",
+        "blurb": "A bridge and a village. Wet all the way."
+      },
+      {
+        "script": "s120 r89,68 s32 l55,120 r33,115 l37,97 r40,91 s46 s230 l28,208 s49 r64,70 s64 s90 l155,38 s101 s319 r18,268 s29 r60,303 s32 l57,266 s50 r88,41 s65 r74,59 s76 s50 w42 tcobble v300 s130 l90,42 s80 r90,42 s110 ttarmac w46 s301 l31,203 s40 c s104 l167,37 s97 r69,65 s36 r56,182 s41 l39,246 s77 l27,266 s36 s214 l20,312 s40 r89,61 s83 l106,68 s78 s50 s70 b s80 r47,105 l46,99 r44,88 s23 s50 w42 tcobble v270 s130 r90,42 s80 l90,42 s110 ttarmac w46 r45,252 s43 c s62 l146,39 s101 r42,92 l53,95 s40 r36,178 s40 r55,115 l46,120 r43,100 l55,83 s64 r84,64 s48 s318 r25,211 s46 r96,41 s77 s71 l147,38 s83 r50,116 l45,93 r45,121 l46,101 s71 s203 r33,261 s36 l33,168 s24 s84",
+        "par": 63.73,
+        "name": "Vigna dei Cervi",
+        "tod": "day",
+        "weather": "clear",
+        "blurb": "Four hairpins and a bridge. Clear skies."
+      },
+      {
+        "script": "s120 l18,162 s61 r51,175 s27 r105,48 s66 l41,84 r46,105 l34,92 s35 s97 l151,36 s104 r65,269 s44 l84,42 s70 r19,170 s31 r109,63 s61 l35,90 r45,77 l34,88 r39,93 s29 l71,44 s54 r23,263 s63 s50 s70 b s80 r40,204 s32 s50 w42 tcobble v210 s210 ttarmac w46 r53,97 l51,77 r34,88 l54,98 s32 s193 l28,206 s25 l36,190 s30 r65,181 s52 c s70 l168,40 s78 r29,162 s65 s210 r24,272 s45 s50 x110 r106,62 s26 l40,107 r52,83 l36,77 r57,98 s45 l47,173 s29 s86 l165,42 s110 r63,48 s68 r85,43 s44 l38,81 r57,76 l37,80 s27 l25,172 s31 r58,205 s41 s230 l24,190 s54 s235 r21,262 s50 r39,278 s64 s102 l141,38 s84 l43,270 s67 c s50 w42 tcobble v240 s240 ttarmac w46 s244 r22,171 s26 s50 s70 b s80 r92,39 s63 l39,249 s45 r53,77 l53,102 r53,99 l58,84 s43 r39,229 s43 s97 r165,41 s85 l84,46 s72 l64,51 s60 r94,41 s63 l135,139 s55 l54,99 r37,102 l54,98 s59 r86,41 s61 r74,43 s35 l92,42 s57 s172 r33,190 s32 s105",
+        "par": 79.48,
+        "name": "Monte della Torre",
+        "tod": "dusk",
+        "weather": "clear",
+        "blurb": "Two bridges and two villages. The light is going."
+      },
+      {
+        "script": "s120 l42,138 r44,120 s47 l23,352 s115 r40,357 s90 s100 j s166 r45,127 l50,150 r34,123 s41 l36,409 s54 l72,76 s122 s66 r141,40 s102 l65,427 s110 c s50 v260 s260 r49,390 s83 s50 x110 l69,93 s74 s279 l27,386 s99 s89 j s226 r79,68 s126 s50 s70 f s80 l35,142 r52,157 s88 c r59,389 s61 s98 j s179 l24,290 s76 l38,113 r34,149 s85 l109,76 s90 l114,192 s49 r106,191 s99 s92",
+        "par": 51.73,
+        "name": "Mto wa Nyati",
+        "tod": "day",
+        "weather": "clear",
+        "blurb": "A hairpin and a village. Clear skies."
+      },
+      {
+        "script": "s120 l57,155 r42,153 l44,158 s90 r39,144 l52,140 s86 r61,228 s121 r38,124 l46,162 r40,113 s86 s356 r34,315 s56 s50 s70 f s80 s265 l22,303 s61 s79 j s118 l83,94 s126 c s256 l37,257 s99 s50 v220 s220 s383 r23,400 s43 s85 r160,38 s78 s82 j s160 l56,135 r41,134 s49 l14,421 s97 l79,98 s68 l52,152 r50,132 l37,118 r38,150 s54 r37,430 s68 c l96,40 s115 r43,238 s106 r39,385 s70 l35,140 r44,133 l48,142 s49 s152 g s155 r56,148 l56,127 r55,154 s31 s109 j s229 r84,41 s74 l51,155 r43,160 s40 s272 l24,273 s90 s88",
+        "par": 67.02,
+        "name": "Bonde la Tembo",
+        "tod": "day",
+        "weather": "rain",
+        "blurb": "Three crests and a ford. Wet all the way."
+      },
+      {
+        "script": "s120 r38,385 s60 l63,84 s63 r64,59 s78 l100,146 s62 s347 r31,313 s47 r95,68 s84 l41,103 r53,102 l43,123 s84 s149 j s133 s404 r18,371 s77 s50 s70 f s80 l56,151 r38,137 l36,136 s62 s85 r156,42 s71 l53,109 r40,141 s75 c s50 v210 s210 s218 l39,288 s83 s79 j s171 l52,120 r50,115 l42,128 s75 l51,389 s93 l98,69 s99 r26,305 s95 r70,68 s71 r92,79 s71 l42,125 r54,139 l40,103 s36 l106,81 s44 s329 r34,368 s60 s92 j s156 r55,122 l42,150 r56,144 l36,140 s83 c s383 l33,309 s60 l51,308 s59 s291 l20,366 s78 s50 s70 f s80 r16,359 s41 r95,45 s105 s104 j s200 r26,350 s47 r64,81 s45 l86,43 s102 s389 l29,316 s48 s92",
+        "par": 82.22,
+        "name": "Kilima cha Mbuni",
+        "tod": "sunset",
+        "weather": "clear",
+        "blurb": "Four crests and two fords. Into the low sun."
+      },
+      {
+        "script": "s120 l50,277 s44 r54,104 l35,129 s33 s276 r42,347 s78 r74,69 s91 s289 l26,349 s62 r34,322 s78 l62,277 s40 s255 r43,339 s37 c r86,38 s96 s87 l144,36 s97 l57,281 s28 s116 j s229 r46,112 l52,125 r44,122 s24 l91,68 s92 r104,56 s36 s50 v220 s220 l32,367 s88 c s50 s70 b s80 l155,182 s41 r50,353 s82 r39,346 s29 l15,339 s45 r45,100 l44,116 r35,100 s33 r39,244 s74 r42,105 l39,136 s22 s57",
+        "par": 56.92,
+        "name": "Silverforsen",
+        "tod": "day",
+        "weather": "snow",
+        "blurb": "A hairpin and a crest. Snow is falling."
+      },
+      {
+        "script": "s120 r56,118 l47,103 r53,93 l50,108 s18 l44,176 s46 r104,56 s40 l54,106 r43,88 l49,93 r51,81 s31 s125 l19,230 s39 l65,51 s40 l80,59 s51 r35,119 l52,117 r38,119 s18 s50 s70 b s80 r87,65 s52 s90 j s115 l164,129 s43 s50 v230 s230 r155,151 s21 c s50 tice w60 s214 l45,205 s160 r49,202 s200 tsnow w50 r26,276 s26 s91 l146,39 s84 r75,62 s52 l61,50 s43 l47,86 r40,118 l53,99 r55,100 l44,89 s47 r54,300 s32 r48,86 l48,106 r49,100 l36,90 r40,94 s18 s50 s70 b s80 r101,62 s38 c l46,233 s53 l84,47 s28 r28,240 s49 s130 j s226 r102,135 s26 r100,119 s26 l47,197 s57 l29,218 s40 l36,254 s47 l52,116 r54,105 l44,94 s16 s175 r40,298 s21 l97,68 s47 r95,54 s35 s66",
+        "par": 83.04,
+        "name": "Vargforsen",
+        "tod": "night",
+        "weather": "snow",
+        "blurb": "A hairpin and two bridges. Snow is falling."
+      },
+      {
+        "script": "s120 l141,169 s29 r41,90 l56,130 s36 r53,119 l46,124 s50 s252 r21,210 s26 s209 r22,296 s40 r85,43 s48 r56,119 l39,113 s52 r20,200 s72 s50 s70 b s80 s241 l25,328 s32 s68 l148,38 s105 s272 r42,235 s45 s126 j s145 l44,302 s73 c r85,55 s50 r51,128 l47,102 s34 r130,147 s56 l52,104 r49,102 l40,101 r54,107 s35 s50 tice w60 s238 l51,211 s160 r48,210 s200 tsnow w50 l101,64 s47 s50 v230 s230 r27,186 s26 s82 j s152 r84,41 s59 l54,94 r53,93 l45,98 r49,111 s26 l36,92 r44,127 l45,123 r45,102 s50 l31,205 s23 c l41,108 r47,109 s26 l104,156 s23 l24,218 s59 s50 s70 b s80 r43,247 s21 r47,92 l39,109 r51,118 s55 s116 j s110 l52,186 s31 r53,122 l56,124 r46,128 s40 l76,61 s73 r36,113 l33,111 s34 r40,244 s62 s216 l34,309 s55 s169 r31,286 s35 r54,95 l54,103 r55,119 s55 s74",
+        "par": 95.15,
+        "name": "Svartberget",
+        "tod": "day",
+        "weather": "clear",
+        "blurb": "A hairpin and a village. Clear skies."
+      },
+      {
+        "script": "s120 s139 r27,187 s28 l105,48 s39 r90,45 s45 l84,57 s54 s142 r23,176 s25 l28,247 s22 r85,39 s54 r23,262 s43 l57,270 s51 r101,147 s38 s82 j s200 l58,204 s28 c s50 s70 b s80 l49,173 s41 s82 r141,42 s81 l48,207 s50 s50 x110 l108,57 s38 r18,242 s27 r49,199 s22 l77,62 s54 s120 r34,213 s42 r76,55 s46 l54,104 r53,99 l42,84 s38 s182 r27,284 s18 l127,149 s39 c s76 r164,41 s87 l48,77 r56,103 l52,111 s29 s133 r16,211 s22 r43,267 s34 s90 j s168 s186 l43,237 s43 l33,272 s25 l58,108 r52,108 l42,79 s25 s66",
+        "par": 54.55,
+        "name": "Coed y Garreg",
+        "tod": "night",
+        "weather": "rain",
+        "blurb": "Two hairpins and two crests. Wet all the way."
+      },
+      {
+        "script": "s120 r56,84 l49,87 r57,70 s16 l36,94 r36,80 s20 l87,37 s29 l55,212 s40 r94,50 s20 r89,46 s26 l83,40 s38 l44,80 r39,102 l40,90 r51,91 s29 r67,59 s26 s83 j s134 l37,158 s34 l33,148 s29 r95,45 s42 l43,88 r45,99 l35,84 s16 l85,41 s44 l74,43 s25 r44,70 l51,84 r55,90 s16 r60,243 s40 r62,143 s28 s85 l144,36 s91 l21,206 s44 c s50 ttarmac w42 v220 s220 tmud w46 s110 r35,181 s35 r49,93 l45,101 r44,82 l37,74 r45,82 s16 l81,44 s25 r103,43 s39 r93,46 s31 l43,149 s16 l17,237 s24 l75,53 s33 l58,76 r55,101 l55,97 s18 r41,244 s36 l27,213 s33 r93,43 s24 s154 l39,207 s28 s50 s70 b s80 l39,69 r36,91 l47,76 s36 r89,43 s45 c s173 l37,222 s32 l130,128 s16 s110 r159,38 s106 l34,80 r46,85 l43,82 s18 l14,248 s31 l34,99 r53,75 l39,80 r40,81 s27 s98 j s205 r51,89 l53,94 r47,87 s17 l87,43 s28 s148 r35,155 s36 l79,58 s44 r51,85 l33,98 r46,79 l51,79 s18 r96,42 s40 l53,160 s33 s74",
+        "par": 79.4,
+        "name": "Llyn y Felin",
+        "tod": "day",
+        "weather": "rain",
+        "blurb": "Two crests and a bridge. Wet all the way."
+      },
+      {
+        "script": "s120 r94,65 s46 l29,245 s54 l54,270 s39 l94,38 s59 r94,41 s46 r45,110 l57,99 s39 s179 l24,209 s47 r62,54 s49 r43,85 l57,104 r36,108 s33 s76 r146,37 s94 l45,108 r56,89 l58,105 s18 l53,81 r37,77 l38,109 s26 s178 l30,260 s29 s50 s70 f s80 l60,174 s33 l46,209 s16 r14,183 s52 r64,224 s22 l103,63 s43 c r92,46 s52 s118 j s194 r86,43 s38 l59,193 s16 r108,130 s33 l56,101 r49,101 l46,103 s20 l85,61 s42 r20,194 s31 r50,93 l52,96 r46,86 s16 l48,106 r47,94 l42,78 s27 l17,279 s16 l54,88 r37,77 l33,77 s38 r42,79 l36,111 r36,97 s26 l94,38 s54 l104,111 s19 s50 ttarmac w42 v220 s220 tmud w46 r92,65 s48 r34,185 s38 s97 j s134 r107,56 s33 r93,58 s42 c l86,50 s38 l86,47 s37 r61,235 s46 r26,252 s54 s92 l163,38 s104 r56,252 s43 r38,93 l36,108 r56,84 s42 l113,116 s42 r118,139 s41 s50 s70 b s80 s133 l29,236 s41 r49,94 l38,82 s16 l78,48 s54 r103,45 s55 l95,45 s39 r67,58 s49 s115 l21,219 s34 l51,175 s48 s195 r27,193 s41 s65",
+        "par": 92.27,
+        "name": "Cwm y Gwynt",
+        "tod": "day",
+        "weather": "fog",
+        "blurb": "Two hairpins and two crests. Misty. Trust the notes."
+      },
+      {
+        "script": "s120 l85,71 s88 r114,185 s55 l63,317 s29 r53,298 s28 r56,105 l45,97 r50,113 l35,113 s55 s267 r37,324 s55 s114 j s128 s248 l25,231 s53 c s178 g s179 l33,304 s46 s106 r155,41 s107 l69,75 s82 s50 tdirt w44 v230 s230 tsand w54 s339 l37,243 s78 s50 x110 r84,84 s33 l71,57 s62 c s91 j s222 l36,108 r56,101 s73 l57,107 r41,112 l46,143 s57 l56,117 r56,134 s59 l94,44 s84 r62,242 s79 s334 r40,245 s59 s68",
+        "par": 48.33,
+        "name": "Tizi Qamar",
+        "tod": "day",
+        "weather": "clear",
+        "blurb": "A hairpin and a bridge. Clear skies."
+      },
+      {
+        "script": "s120 s217 l40,268 s53 l46,95 r38,116 s32 r68,190 s41 s169 g s151 l64,62 s51 r55,81 l55,100 r50,97 s25 l80,54 s24 s150 j s196 r45,103 l39,106 r51,111 s37 s87 l145,37 s90 r44,119 l54,80 r38,81 s18 r90,52 s49 r80,58 s53 l42,81 r47,86 l44,87 r41,112 l58,84 s22 c s50 x110 r106,66 s23 l89,40 s54 r40,113 l49,103 r43,97 s41 r49,91 l33,110 r56,103 l53,104 s31 r40,90 l45,88 r58,94 s16 s116 j s195 l81,62 s29 s50 tdirt w44 v210 s210 tsand w54 l66,67 s37 r102,56 s32 r36,80 l53,109 s29 s50 s70 f s80 r38,95 l43,105 r55,90 l40,95 s20 r78,49 s47 c l91,38 s31 l63,58 s45 s172 r42,191 s19 l81,56 s26 r72,70 s32 s142 j s205 r57,109 l44,116 r43,100 l42,103 s26 s140 l28,262 s46 l67,166 s18 r66,207 s31 l68,66 s26 l83,46 s62 r57,92 l49,105 r46,90 s45 r48,86 l49,92 r55,103 l44,111 s31 s98",
+        "par": 73.11,
+        "name": "Aïn Zitoun",
+        "tod": "sunset",
+        "weather": "sand",
+        "blurb": "A ford and a village. Sand in the air."
+      },
+      {
+        "script": "s120 l67,277 s62 l44,108 r36,129 s51 r41,291 s40 r86,42 s61 l27,300 s35 s91 j s163 r48,91 l50,105 r36,98 s37 l62,229 s54 r52,226 s32 s74 l167,41 s109 r50,128 l37,123 r58,116 s62 s50 s70 f s80 l54,127 r46,118 s43 r45,336 s59 r56,106 l39,109 s22 l58,126 r38,121 l50,107 s40 c s149 r21,310 s44 r88,75 s59 l86,40 s46 r93,70 s72 s50 tdirt w44 v250 s250 tsand w54 l49,131 r45,127 l49,104 r36,90 s51 r42,93 l54,130 r34,109 s35 l53,95 r38,104 l51,114 r52,129 s43 s83 j s210 r107,74 s62 l37,105 r35,93 l50,102 s65 s67 l160,43 s99 r58,248 s29 l84,56 s28 s292 r42,249 s58 c r26,209 s33 r65,64 s35 l107,150 s39 s205 l21,266 s36 l52,120 r33,112 l53,126 s41 r47,98 l36,114 s62 r53,104 l39,130 r33,108 s25 s127 j s127 s257 r40,237 s31 s171 g s177 r106,67 s63 s178 l42,300 s43 l37,236 s67 s92",
+        "par": 83.6,
+        "name": "Ksar Chems",
+        "tod": "day",
+        "weather": "sand",
+        "blurb": "Two hairpins and a village. Sand in the air."
+      },
+      {
+        "script": "s120 l33,109 r39,111 l51,100 s28 s186 l41,232 s22 r54,94 l45,83 s16 r57,181 s47 l15,282 s23 r73,58 s34 r18,262 s50 s50 s70 b s80 l35,104 r37,111 l40,86 s30 s91 r144,40 s88 l154,133 s40 c r138,107 s21 s50 x110 l88,55 s25 l93,55 s39 s99 r143,42 s84 l85,59 s58 l83,39 s48 s171 r22,273 s46 r26,191 s36 r96,46 s46 l58,203 s51 s50 v210 s210 l44,111 r55,77 l37,95 r43,95 s26 r43,162 s42 c s50 s70 b s80 s174 l41,215 s42 r94,43 s47 s209 l15,277 s46 l28,178 s42 l36,99 r50,98 l49,106 r38,88 s38 s105 l150,39 s95 l42,77 r36,83 l41,90 s38 r57,82 l39,101 r48,110 l34,93 s46 s104",
+        "par": 47.42,
+        "name": "Tsuki Touge",
+        "tod": "day",
+        "weather": "fog",
+        "blurb": "Two bridges and a village. Misty. Trust the notes."
+      },
+      {
+        "script": "s120 l65,226 s57 r28,208 s43 l59,201 s19 r45,216 s31 r42,120 l58,106 r49,115 s34 l37,171 s40 s109 r151,37 s106 l37,103 r49,96 l35,102 r49,120 s42 l106,57 s32 l49,233 s36 s141 r39,299 s41 r62,224 s34 r88,40 s67 c l60,204 s46 s50 s70 b s80 s198 l42,315 s56 r49,199 s61 l39,105 r51,104 l55,89 s24 l40,117 r35,83 l49,85 s37 l52,94 r33,109 l46,116 s51 s50 v210 s210 l48,206 s35 s73 r156,42 s89 l86,46 s68 l48,118 r58,95 s52 r102,151 s40 c s139 l34,312 s51 l22,183 s29 s127 l45,238 s48 r93,52 s34 s192 l18,302 s23 s239 l22,219 s51 s198 l17,303 s30 s66 l145,39 s102 s205 r21,195 s41 r91,53 s39 s209 l26,277 s25 s70",
+        "par": 57.23,
+        "name": "Kitsune Pass",
+        "tod": "night",
+        "weather": "rain",
+        "blurb": "A bridge and a village. Wet all the way."
+      },
+      {
+        "script": "s120 r58,188 s42 l38,90 r36,80 l37,100 r45,96 l44,86 s16 l62,46 s28 r87,56 s44 l38,71 r42,89 l52,85 s16 l34,98 r34,73 l48,81 s18 r90,51 s23 r91,58 s32 l54,87 r39,99 l38,69 r51,89 l48,100 s32 s95 l167,38 s87 r92,40 s45 r52,78 l39,88 r47,87 l53,82 r54,86 s28 l102,56 s22 r92,45 s34 r101,48 s19 s50 s70 b s80 l39,101 r48,77 l49,77 r48,95 s16 s77 l155,37 s104 r29,261 s42 l38,89 r44,87 l39,90 s16 c s169 r43,248 s16 l92,40 s47 l53,145 s16 s136 r28,155 s16 r65,247 s30 s97 l157,37 s71 r50,97 l46,69 s35 r89,38 s38 r96,45 s45 l93,47 s46 r92,47 s44 l106,59 s43 s172 r38,205 s38 l36,141 s35 r67,56 s23 r97,53 s35 l31,208 s33 r50,155 s19 l77,59 s33 r42,99 l39,77 r41,84 l57,69 r51,87 s16 l43,95 r55,72 s20 s60 l145,36 s103 r57,77 l43,101 r37,101 s24 c s50 v250 s250 r66,57 s31 s50 s70 b s80 l58,258 s31 s154 r18,164 s34 l16,261 s21 l42,68 r42,73 l35,99 r39,101 s29 s87 r150,42 s70 s96 l41,218 s35 l65,46 s41 l68,51 s33 r23,152 s22 l52,166 s20 r83,43 s28 r67,55 s33 l18,234 s25 l41,100 r49,84 l58,69 r53,84 s19 l61,236 s25 l46,96 r56,97 l37,82 r47,84 s25 s78",
+        "par": 81.06,
+        "name": "Kaze Ridge",
+        "tod": "night",
+        "weather": "clear",
+        "blurb": "Five hairpins and two bridges. Headlights on."
+      }
+    ]
+  }
+]
