@@ -17,7 +17,7 @@
   };
 
   UI.SCREENS.tracks = () => screen('My tracks', 'title', '<button class="btn go stack" data-a="workshop">Make new tracks<small>Choose the country, length and twists</small></button>' +
-    '<form class="panel entry" id="entry"><label for="code">Have a code from a friend?</label><input id="code" type="text" maxlength="400" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="T1234-56789-ABCDE"><button class="btn sm" type="submit">Add</button>' + (wrong ? '<div class="err" role="alert">' + wrong + '</div>' : '') + '</form>' +
+    '<form class="panel entry" id="entry"><label for="code">Have a code or a ghost file from a friend?</label><input id="code" type="text" maxlength="400" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="T1234-56789-ABCDE"><button class="btn sm" type="submit">Add</button><button class="btn sm" type="button" data-a="openfile">Open a file</button>' + (wrong ? '<div class="err" role="alert">' + wrong + '</div>' : '') + '</form>' +
     (Tracks.mine.length ? '<div class="stages">' + Tracks.mine.map((s) => UI.stageCard(s, s.country.name, acts(UI.driveBtn(s), btn('share', s.id, 'Share'), asking === s.id ? btn('drop', s.id, 'Delete?', ' sure') : btn('askdrop', s.id, 'Delete')))).join('') + '</div>' : '<p class="note" style="margin:0">Tracks you keep, and tracks from friends, show up here.</p>'));
   UI.AFTER.tracks = () => { $('code').value = typed; $('entry').addEventListener('submit', (e) => { e.preventDefault(); useCode($('code').value); }); };
 
@@ -35,7 +35,7 @@
   UI.SCREENS.manual = () => '<section class="screen"><div class="panel dlg"><h2>Share</h2><p>Copy this text:</p><input id="manual" type="text" readonly><button class="btn go" data-a="tracks">Done</button></div></section>';
   UI.AFTER.manual = () => { $('manual').value = manual; $('manual').focus(); $('manual').select(); };
 
-  function again() { const el = document.querySelector('.scroll'), y = el ? el.scrollTop : 0; UI.show(UI.screen()); const now = document.querySelector('.scroll'); if (now) now.scrollTop = y; }
+  const again = UI.again;
   async function make() {
     if (making) return;
     making = true; note = ''; again();
@@ -90,7 +90,7 @@
       const same = document.querySelector('[data-k="' + k + '"].on'); if (same && !UI.isTouch()) same.focus({ preventScroll: true });
     },
     make,
-    keep(v) { Tracks.keep(STAGE_BY_ID[v]); if (UI.screen() === 'workshop') again(); else UI.show('tracks'); UI.toast('Track kept'); },
+    keep(v) { Tracks.keep(STAGE_BY_ID[v]); if (UI.screen() === 'workshop') again(); else UI.show('tracks'); UI.toast('Track kept'); Goals.note(); },
     askdrop(v) { asking = v; again(); },
     drop(v) { asking = ''; Tracks.drop(v); again(); UI.toast('Track deleted'); },
     share,

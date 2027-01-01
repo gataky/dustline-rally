@@ -13,7 +13,17 @@ Open `index.html` in a browser. There is nothing to install or build.
 
 Finish all seven rallies and the game can generate the next season: 21 new stages, with faster rivals up to season 5 and longer, twistier stages for a while after that. Cars and credits carry over. Every season stays in the game: open **Rallies > All seasons** to drive old ones again with their times and ghosts, or to delete one. Season 1 cannot be deleted, and the others keep their numbers.
 
+**Rivals** on the Rallies screen sets how fast the other drivers are: Easy, Normal or Hard, for each season. Medal times stay the same.
+
 Season 1 is the stages in `src/21_scripts.js`. Later seasons are saved in the browser with the rest of the player's progress.
+
+## Rally mode
+
+On a country's screen, **Rally mode** runs its three stages in a row with one try at each. Hits damage the engine, steering or tyres, and the damage stays until you repair it between stages. Leaving a stage or closing the game in one adds 30 seconds. Stage times set here count as normal times too.
+
+## Upgrades and goals
+
+Each car you own can take three levels of engine, suspension and tyres in the **Garage**. Together they are worth about 4% on a stage. **Goals** lists 20 things to do, each paid once, and your totals so far.
 
 ## Daily stage, workshop and codes
 
@@ -22,6 +32,12 @@ Season 1 is the stages in `src/21_scripts.js`. Later seasons are saved in the br
 - **Share** copies a message with a code such as `TRVZY-1RFNQ-KYZWZ`. Paste the code, or the whole message, under **My tracks** to get the same track. A season from 2 on has a code too, which opens it as your next season.
 
 A code holds what was asked for and the seed, not the road. Changing `LOOK`, `LENGTHS`, `makeScript` or `tryScript` in `src/24_gen.js` makes older codes stop working, with a message that says so, and changes the daily stages. Tracks and seasons people already have are not affected.
+
+## Replays, friends' ghosts and progress files
+
+A stage you have driven shows a play button, which replays your best run, and a send button, which shares that run as a small file. A friend opens the file under **My tracks > Open a file** and races your ghost. A track from the workshop comes along with the ghost. A season's ghost needs the same season (send its code first), and a daily stage's ghost only works on the same day.
+
+**Settings > Progress file** saves everything to a file, and opens one on another device. Opening one replaces the progress there, after asking.
 
 ## Develop
 
@@ -55,7 +71,7 @@ Saving replaces that stage in `src/21_scripts.js` and its reference time in `src
 
 Every push to `main` builds the game and publishes it at <https://gataky.github.io/dustline-rally/>, through `.github/workflows/pages.yml`. This needs **Settings > Pages > Source: GitHub Actions** set once in the repository.
 
-Open that address on a phone, then:
+Open that address on a phone and tap **Install the game** on the title screen, or:
 
 - **Android (Chrome)**: menu > **Add to Home screen** or **Install app**
 - **iPhone (Safari)**: **Share** > **Add to Home Screen**
@@ -76,11 +92,17 @@ To try the site on your own computer, run `node build.mjs`, then `python3 -m htt
 | Reference times for medals and rivals | `src/23_pars.js` |
 | How tracks are generated | `src/24_gen.js` |
 | Handling and collisions | `src/40_sim.js` |
+| Upgrades and damage | `src/42_garage.js` |
 | Camera, lighting, drawing | `src/50_render.js` |
 | Sound | `src/60_audio.js` |
 | Co-driver voice recording | `src/61_voice.js` |
 | New seasons: difficulty, stage names, weather | `src/64_seasons.js` |
-| Installing, offline play, updates | `src/80_app.js`, `src/app/` |
+| Goals | `src/67_goals.js` |
+| Rally mode: prizes, repairs, added time | `src/68_rally.js` |
+| Ghost and progress files | `src/69_files.js` |
+| Screens for rally mode, goals, replays and files | `src/73_more_ui.js` |
+| Replay playback, game loop | `src/90_main.js` |
+| Installing, offline play, updates, keeping the screen on | `src/80_app.js`, `src/app/` |
 | Workshop, daily stage, share codes | `src/66_tracks.js`, screens in `src/72_tracks_ui.js` |
 | Prize money, medals, unlocks, saving | `src/65_career.js` |
 | Menus and controls | `src/70_ui.js` |

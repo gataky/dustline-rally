@@ -4,6 +4,10 @@
 // all, so changing the generator never changes a stage somebody has already driven.
 // A stage id is never used twice: times, ghosts and scenery all hang on it.
 const SEASON_KEEN = 0.025, SEASON_KEENEST = 0.9; // rivals gain 2.5% a season, up to 10%
+// how fast the rivals are, chosen for each season. Medals do not depend on it
+const LEVELS = { easy: ['Easy', 1.08], normal: ['Normal', 1], hard: ['Hard', 0.95] };
+const levelOf = (sn) => (Object.keys(LEVELS).includes(Save.d.levels[sn.key]) ? Save.d.levels[sn.key] : 'normal');
+const paceOf = (sn) => (sn ? sn.pace * LEVELS[levelOf(sn)][1] : 1);
 const PLACES = { // first and second halves of made-up place names
   fi: [['Koivu', 'Kuusi', 'Hirvi', 'Karhu', 'Musta', 'Kivi', 'Halla', 'Savu', 'Kettu', 'Joutsen', 'Haapa', 'Pitkä', 'Hauki', 'Honka'], ['lampi', 'kangas', 'järvi', 'mäki', 'niemi', 'koski', 'salo', 'harju', 'vaara', 'lahti', 'saari']],
   it: [['Borgo ', 'Colle ', 'Vigna ', 'Passo ', 'Pieve ', 'Monte ', 'Poggio '], ['San Rocco', 'Sant\u2019Elmo', 'Santa Lucia', 'dei Pini', 'della Torre', 'degli Olivi', 'del Sole', 'dei Cervi', 'del Vento', 'della Luna', 'del Lupo']],
@@ -57,8 +61,9 @@ const Seasons = {
   at(step) { return this.list[this.list.indexOf(this.cur) + step]; }, // the season before (-1) or after (1) the one on screen
   // forget everything driven in a season
   clear(sn) {
-    for (const s of sn.stages) { delete Save.d.best[s.id]; delete Save.d.paidMedal[s.id]; try { localStorage.removeItem(GHOST_KEY + s.id); } catch (e) { /* storage blocked */ } }
-    for (const c of COUNTRIES) delete Save.d.paidRally[rallyKey(c, sn)];
+    for (const s of sn.stages) { delete Save.d.best[s.id]; delete Save.d.paidMedal[s.id]; try { localStorage.removeItem(GHOST_KEY + s.id); localStorage.removeItem(FRIEND_KEY + s.id); } catch (e) { /* storage blocked */ } }
+    for (const c of COUNTRIES) for (const part of [Save.d.paidRally, Save.d.events, Save.d.paidEvent]) delete part[rallyKey(c, sn)];
+    if (Save.d.event && Save.d.event.key === sn.key) Save.d.event = null;
     if (sn.n === 1) Save.d.open = 0;
     Save.store();
   },
@@ -66,6 +71,7 @@ const Seasons = {
   drop(sn) {
     if (sn.n === 1 || this.busy) return;
     this.clear(sn);
+    delete Save.d.levels[sn.key];
     Save.d.seasons = Save.d.seasons.filter((q) => q.key !== sn.key); this.sync(Save.d.seasons); Save.store();
   },
   canStart() { return !this.busy && seasonBoard(this.latest()).complete; },
@@ -85,6 +91,7 @@ const Seasons = {
       if (code && Codes.seasonSum(rows) !== code.road) return null; // this version of the game makes other roads from it
       if (this.latest() !== after) return null; // a newer save arrived from the account meanwhile
       const saved = Save.d.seasons.concat([{ n: after.n + 1, key, stages: rows }]);
+      Save.d.levels[key] = levelOf(after); // carry on as hard as before
       Save.d.seasons = saved; this.sync(saved); Save.store();
       return this.cur;
     } finally { this.busy = false; }

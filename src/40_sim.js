@@ -20,7 +20,7 @@ function placeCar(W, car, fi) {
 function stepCar(run, car, inp, dt, fx) {
   const W = run.W, tr = W.track, sp = car.spec;
   // inputs, smoothed
-  const st = clamp(inp.steer, -1, 1);
+  const st = clamp(inp.steer + (run.dmg && car.speed > 30 ? run.dmg.pull : 0), -1, 1);
   const rate = (st === 0 || sign(st) !== sign(car.steer)) ? 9 : 5.5;
   car.steer += clamp(st - car.steer, -rate * dt, rate * dt);
   car.thr = inp.thr; car.brk = inp.brk; car.hb = !!inp.hb;
@@ -186,7 +186,7 @@ function collideCar(run, car, fx) {
             // glancing blows turn the nose away
             const cr = (ca * ny - sa * nx);
             car.w += clamp(cr * imp * 0.012 * (k - 1 || 0.5), -2.5, 2.5);
-            if (imp > 25 && car.hitT <= 0) { car.hitT = 0.25; run.hits++; if (fx) fx.crash(car, imp, px - nx * CR, py - ny * CR, W.om[o]); }
+            if (imp > 25 && car.hitT <= 0) { car.hitT = 0.25; run.hits++; if (run.dmg) hurtCar(run, imp, nx, ny, fx); if (fx) fx.crash(car, imp, px - nx * CR, py - ny * CR, W.om[o]); }
           }
         }
       }
@@ -249,7 +249,7 @@ function stepRun(run, inp, fx) {
     if (run.tick % 12 === 0) run.rec.push(Math.round(car.x * 2), Math.round(car.y * 2), Math.round(car.a * 100));
   }
   // rescue
-  if (car.sink > 0.55) { if (fx) fx.msg('Recovered +3s'); resetCar(run, 3); }
+  if (car.sink > 0.55) { if (run.dmg) hurtPart(run, 'engine', 0.12); if (fx) fx.msg('Recovered +3s'); resetCar(run, 3); }
   else if (car.edge > 330) { if (fx) fx.msg('Recovered'); resetCar(run, 0); }
 }
 

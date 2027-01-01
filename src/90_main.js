@@ -1,6 +1,6 @@
 'use strict';
 // ---------- game loop ----------
-const G = { state: 'boot', W: null, run: null, ghost: null, ghostRec: null, time: 0, attract: false, acc: 0, last: 0, chunkBudget: 2, loadToken: 0, input: { steer: 0, thr: 0, brk: 0, hb: false }, fps: 60 };
+const G = { state: 'boot', W: null, run: null, ghost: null, rival: null, replay: null, time: 0, attract: false, acc: 0, last: 0, chunkBudget: 2, loadToken: 0, input: { steer: 0, thr: 0, brk: 0, hb: false }, fps: 60 };
 const hasUI = typeof UI !== 'undefined';
 
 const FX = {
@@ -27,6 +27,40 @@ const FX = {
   msg(t) { if (hasUI && !G.attract) UI.toast(t); },
 };
 
+// a recorded run to draw beside the player's: g is what Save.ghost or Files.friend gives
+function ghostCar(g, name) {
+  const rec = g && g.data ? unpackGhost(g.data) : null;
+  return rec ? { rec, name, x: rec[0] / 2, y: rec[1] / 2, a: rec[2] / 100, model: carModel(g.car || 'pikku', g.paint || 0) } : null;
+}
+function moveGhost(g, time) {
+  const f = time * 10, i = Math.floor(f) * 3, r = g.rec;
+  if (i + 5 < r.length) { const t = f - Math.floor(f); g.x = lerp(r[i], r[i + 3], t) / 2; g.y = lerp(r[i + 1], r[i + 4], t) / 2; g.a = r[i + 2] / 100 + angDiff(r[i + 5] / 100, r[i + 2] / 100) * t; }
+}
+// watch a recorded run. Only place and heading are recorded, ten times a second; speed, slides and jumps follow from those
+function stepReplay(dt) {
+  const R = G.replay, run = G.run, car = run.car, r = R.rec, n = r.length / 3, W = G.W;
+  const d = R.paused ? 0 : dt * R.speed;
+  R.t += d; G.time += d;
+  const end = (n - 1) / 10, t = Math.min(R.t, end - 0.001), f = t * 10, i = Math.floor(f), u = f - i;
+  const at = (k, o) => r[clamp(k, 0, n - 1) * 3 + o] / 2, leap = Math.hypot(at(i + 1, 0) - at(i, 0), at(i + 1, 1) - at(i, 1)) > 50; // put back on the road
+  const curve = (o) => { const a = at(i - 1, o), b = at(i, o), c = at(i + 1, o), e = at(i + 2, o); return [b + 0.5 * u * (c - a + u * (2 * a - 5 * b + 4 * c - e + u * (3 * (b - c) + e - a))), 5 * (c - a + u * (2 * (2 * a - 5 * b + 4 * c - e) + 3 * u * (3 * (b - c) + e - a)))]; };
+  const [x, vx] = leap ? [at(i, 0), 0] : curve(0), [y, vy] = leap ? [at(i, 1), 0] : curve(1), a0 = r[i * 3 + 2] / 100, a1 = r[Math.min(i + 1, n - 1) * 3 + 2] / 100;
+  const was = car.vf, pfi = car.fi;
+  car.x = x; car.y = y; car.a = a0 + angDiff(a1, a0) * u; car.vx = vx; car.vy = vy; car.speed = Math.hypot(vx, vy);
+  const ca = Math.cos(car.a), sa = Math.sin(car.a); car.vf = vx * ca + vy * sa; car.vl = -vx * sa + vy * ca; car.slip = Math.abs(car.vl);
+  const S = surfaceAt(W, x, y, car.fi, {}); car.fi = S.fi; car.on = S.on; car.edge = S.edge; car.d = S.d; car.surf = S.surf; car.water = S.water;
+  if (d > 0) { const acc = (car.vf - was) / d; car.thr = acc > -10 && car.speed > 5 ? 1 : 0; car.brk = acc < -60 ? 1 : 0; car.pitch += (clamp(-acc / 3200, -0.18, 0.18) - car.pitch) * Math.min(1, 8 * d); car.roll += (clamp(car.vl / 500, -0.22, 0.22) - car.roll) * Math.min(1, 10 * d); }
+  if (!car.air && car.speed > 115) for (const m of W.track.marks) if (m.t === 'jump' && pfi < m.i && car.fi >= m.i) { car.air = true; car.vz = Math.min(165, car.speed * 0.44 * (car.spec.buggy ? 1.12 : 1)); car.z = 0.1; }
+  if (car.air) { car.vz -= GRAV * d; car.z += car.vz * d; if (car.z <= 0) { car.z = 0; car.vz = 0; car.air = false; car.squash = 0.5; } }
+  car.squash *= Math.max(0, 1 - 6 * d);
+  const gr = clamp(Math.abs(car.vf) / (269 * car.spec.top), 0, 1.05), g = Math.min(4, Math.floor(gr * 4.995)); car.gear = g + 1; car.rpm += (0.28 + (gr * 5 - g) * 0.72 - car.rpm) * Math.min(1, 9 * d);
+  run.t = t; run.state = 'run';
+  if (!R.paused) { carEffects(G, d); stepParticles(d); stepDebris(d); }
+  updateCam(run, Math.max(d, 1e-4), R.t === d);
+  if (R.paused) Audio2.silence(); else Audio2.update(run, dt, G);
+  if (R.t > end + 1.2 && !R.paused) { R.paused = true; UI.replayEnded(); }
+}
+
 function loadStage(stageId, carId, paint, opts) {
   opts = opts || {};
   const token = ++G.loadToken;
@@ -48,6 +82,7 @@ function loadStage(stageId, carId, paint, opts) {
         // free the previous world
         if (G.W && G.W !== W) for (const ch of G.W.chunks.values()) ch.cv.width = 0;
         G.W = W; G.run = makeRun(W, carId, paint, opts.mode);
+        if (opts.tune || opts.dmg) fitCar(G.run, opts.tune, opts.dmg);
         G.attract = !!opts.attract;
         P.n = 0; debris.length = 0; G.acc = 0;
         initWeather(stage.weather);
@@ -62,9 +97,9 @@ function loadStage(stageId, carId, paint, opts) {
           while (k < list.length && performance.now() - t1 < 14) { getChunk(W, list[k][0], list[k][1], true); k++; }
           prog(0.75 + 0.25 * k / list.length, 'Painting the ground');
           if (k < list.length) return setTimeout(gen, 0);
-          G.ghost = null; G.ghostRec = null;
-          if (opts.ghost) { const rec = unpackGhost(opts.ghost.data); if (rec) { G.ghostRec = rec; G.ghost = { x: rec[0] / 2, y: rec[1] / 2, a: rec[2] / 100, model: carModel(opts.ghost.car || carId, opts.ghost.paint || 0) }; } }
-          G.state = opts.attract ? 'attract' : 'race';
+          G.ghost = ghostCar(opts.ghost); G.rival = opts.friend ? ghostCar(opts.friend, opts.friend.name) : null;
+          G.replay = opts.replay ? { rec: unpackGhost(opts.replay.data), t: 0, speed: 1, paused: false } : null;
+          G.state = opts.attract ? 'attract' : G.replay ? 'replay' : 'race';
           resolve(W);
         };
         gen();
@@ -89,10 +124,7 @@ function stepGame(dt) {
     stepRun(run, inp, FX);
     if (G.attract && run.state === 'done' && run.doneT > 2.5) { G.run = makeRun(G.W, run.car.spec.id, 0); debris.length = 0; return; }
   }
-  if (G.ghostRec && run.state !== 'count') {
-    const f = (run.t * 10), i = Math.floor(f) * 3, r = G.ghostRec;
-    if (i + 5 < r.length) { const t = f - Math.floor(f); G.ghost.x = lerp(r[i], r[i + 3], t) / 2; G.ghost.y = lerp(r[i + 1], r[i + 4], t) / 2; G.ghost.a = r[i + 2] / 100 + angDiff(r[i + 5] / 100, r[i + 2] / 100) * t; }
-  }
+  if (run.state !== 'count') { if (G.ghost) moveGhost(G.ghost, run.t); if (G.rival) moveGhost(G.rival, run.t); }
   if (G.run === run && car0._px != null) {
     const al = G.acc / DT, jump = Math.hypot(car0.x - car0._px, car0.y - car0._py) > 20;
     if (!jump) { car0._rx = car0.x; car0._ry = car0.y; car0._ra = car0.a; car0._lerp = true; car0.x = lerp(car0._px, car0.x, al); car0.y = lerp(car0._py, car0.y, al); car0.a = car0._pa + angDiff(car0.a, car0._pa) * al; car0._lx = car0.x; car0._ly = car0.y; }
@@ -110,6 +142,7 @@ function frame(now) {
   G.fps += (1 / Math.max(dt, 0.001) - G.fps) * 0.05;
   if (!G.W || !G.run) { if (hasUI) UI.hud(G, dt); return; }
   if (G.state === 'race' || G.state === 'attract') stepGame(dt);
+  else if (G.state === 'replay') stepReplay(dt);
   else if (G.state === 'paused') { /* frozen frame */ }
   // a slow phone drops the shadow pass by itself
   if (G.state === 'race' && V.quality > 0) { G.slowT = G.fps < 38 ? (G.slowT || 0) + dt : 0; if (G.slowT > 4) { V.quality = 0; G.slowT = 0; } }

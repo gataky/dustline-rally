@@ -60,7 +60,7 @@ const Tracks = {
   prune() {
     const keep = new Set(this.mine.concat(this.tries, this.day || []).map((s) => s.id)), gone = (id) => /^t\./.test(id) && !keep.has(id);
     for (const part of [Save.d.best, Save.d.paidMedal]) for (const id of Object.keys(part)) if (gone(id)) delete part[id];
-    try { for (const k of Object.keys(localStorage)) if (k.startsWith(GHOST_KEY) && gone(k.slice(GHOST_KEY.length))) localStorage.removeItem(k); } catch (e) { /* storage blocked */ }
+    try { for (const k of Object.keys(localStorage)) for (const head of [GHOST_KEY, FRIEND_KEY]) if (k.startsWith(head) && gone(k.slice(head.length))) localStorage.removeItem(k); } catch (e) { /* storage blocked */ }
   },
   // the saved form of a track; r is a recipe as in Codes
   row(r, script, par) {

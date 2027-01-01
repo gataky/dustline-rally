@@ -269,6 +269,7 @@ function renderFrame(G, dt) {
   const car = run.car;
   const csx = scrX(car.x, car.y), csy = scrY(car.x, car.y);
   _item[n] = -1; _dx[n] = csx; _dy[n] = csy; _key[n] = csy + 3; _ord[n] = n; n++;
+  if (G.rival) { const g = G.rival; _item[n] = -100; _dx[n] = scrX(g.x, g.y); _dy[n] = scrY(g.x, g.y); _key[n] = _dy[n] + 3; _ord[n] = n; n++; }
   if (G.ghost) { const g = G.ghost; _item[n] = -2; _dx[n] = scrX(g.x, g.y); _dy[n] = scrY(g.x, g.y); _key[n] = _dy[n] + 3; _ord[n] = n; n++; }
   for (let i = 0; i < debris.length; i++) { const d = debris[i]; _item[n] = -3 - i; _dx[n] = scrX(d.x, d.y); _dy[n] = scrY(d.x, d.y); _key[n] = _dy[n]; _ord[n] = n; n++; }
   _ord.length = n;
@@ -300,11 +301,12 @@ function renderFrame(G, dt) {
       if (car.sink > 0.2) continue;
       const jig = car.bump > 0.2 && (V.frame & 2) ? 1 : 0;
       drawStackLive(ctx, car.model, csx, csy - car.z - jig, car.a + cam.phi, { roll: car.roll, pitch: car.pitch + (car.air ? clamp(car.vz / 900, -0.12, 0.12) : 0), spread: 1 - car.squash * 0.25 });
-    } else if (o === -2) {
-      const g = G.ghost;
-      ctx.globalAlpha = 0.42;
+    } else if (o === -2 || o === -100) { // your own ghost, or a friend's with the name over it
+      const g = o === -2 ? G.ghost : G.rival;
+      ctx.globalAlpha = o === -2 ? 0.42 : 0.62;
       drawStackLive(ctx, g.model, _dx[i], _dy[i], g.a + cam.phi, { outline: false });
       ctx.globalAlpha = 1;
+      if (g.name) { ctx.font = '8px Silkscreen, monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#11131a'; ctx.fillText(g.name, _dx[i] + 1, _dy[i] - 17); ctx.fillStyle = '#ffd23f'; ctx.fillText(g.name, _dx[i], _dy[i] - 18); ctx.textAlign = 'left'; }
     } else {
       const d = debris[-3 - o];
       if (d.life < 0.5 && (V.frame & 1)) continue;

@@ -9,7 +9,7 @@ const Dev = (() => {
   const D = { on: false };
   let level = 'win';
   const isOn = () => /^#dev\b/.test(location.hash) || !!document.querySelector('script[src^="src/"]');
-  const ghostKeys = () => Object.keys(localStorage).filter((k) => k.startsWith(GHOST_KEY));
+  const ghostKeys = () => Object.keys(localStorage).filter((k) => k.startsWith(GHOST_KEY) || k.startsWith(FRIEND_KEY));
   const backup = () => { try { return JSON.parse(localStorage.getItem(BACKUP)); } catch (e) { return null; } };
 
   // true when it is safe to change things. Not Save.put: that would drop real ghosts to make room.
@@ -27,7 +27,7 @@ const Dev = (() => {
   }
   // give stages a time, except those already driven
   function finish(stages) {
-    for (const s of stages) if (!Save.d.best[s.id]) { const t = parOf(s) * s.season.pace * FINISH[level]; Save.d.best[s.id] = { t, splits: [t * 0.34, t * 0.68], medal: medalFor(s, t), car: Save.d.car }; }
+    for (const s of stages) if (!Save.d.best[s.id]) { const t = parOf(s) * paceOf(s.season) * FINISH[level]; Save.d.best[s.id] = { t, splits: [t * 0.34, t * 0.68], medal: medalFor(s, t), car: Save.d.car }; }
     Save.store();
   }
   // the robot drives the rest of the stage at once
