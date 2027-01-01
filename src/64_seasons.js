@@ -50,8 +50,23 @@ const Seasons = {
   sync(saved) {
     const had = this.list.length, was = this.cur;
     this.list.length = 1;
-    for (const q of Array.isArray(saved) ? saved : []) if (q && q.key && q.stages && q.stages.length === 21) this.list.push(makeSeason(this.list.length + 1, q.key, q.stages));
+    // a season keeps its number when an earlier one is deleted: the rivals' speed hangs on it
+    for (const q of Array.isArray(saved) ? saved : []) if (q && q.key && q.stages && q.stages.length === 21) { q.n = q.n || this.latest().n + 1; this.list.push(makeSeason(q.n, q.key, q.stages)); }
     this.cur = (this.list.length === had && this.list.find((sn) => sn.key === was.key)) || this.latest();
+  },
+  at(step) { return this.list[this.list.indexOf(this.cur) + step]; }, // the season before (-1) or after (1) the one on screen
+  // forget everything driven in a season
+  clear(sn) {
+    for (const s of sn.stages) { delete Save.d.best[s.id]; delete Save.d.paidMedal[s.id]; try { localStorage.removeItem(GHOST_KEY + s.id); } catch (e) { /* storage blocked */ } }
+    for (const c of COUNTRIES) delete Save.d.paidRally[rallyKey(c, sn)];
+    if (sn.n === 1) Save.d.open = 0;
+    Save.store();
+  },
+  // delete a generated season, stages and all. Season 1 is part of the game and stays
+  drop(sn) {
+    if (sn.n === 1 || this.busy) return;
+    this.clear(sn);
+    Save.d.seasons = Save.d.seasons.filter((q) => q.key !== sn.key); this.sync(Save.d.seasons); Save.store();
   },
   canStart() { return !this.busy && seasonBoard(this.latest()).complete; },
   // generate the next season a stage at a time, so the page keeps drawing. Nothing is saved unless all 21 work out.
@@ -69,7 +84,7 @@ const Seasons = {
       }
       if (code && Codes.seasonSum(rows) !== code.road) return null; // this version of the game makes other roads from it
       if (this.latest() !== after) return null; // a newer save arrived from the account meanwhile
-      const saved = Save.d.seasons.concat([{ key, stages: rows }]);
+      const saved = Save.d.seasons.concat([{ n: after.n + 1, key, stages: rows }]);
       Save.d.seasons = saved; this.sync(saved); Save.store();
       return this.cur;
     } finally { this.busy = false; }

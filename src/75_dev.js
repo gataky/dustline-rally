@@ -30,12 +30,6 @@ const Dev = (() => {
     for (const s of stages) if (!Save.d.best[s.id]) { const t = parOf(s) * s.season.pace * FINISH[level]; Save.d.best[s.id] = { t, splits: [t * 0.34, t * 0.68], medal: medalFor(s, t), car: Save.d.car }; }
     Save.store();
   }
-  function clearSeason(sn) {
-    for (const s of sn.stages) { delete Save.d.best[s.id]; delete Save.d.paidMedal[s.id]; localStorage.removeItem(GHOST_KEY + s.id); }
-    for (const c of COUNTRIES) delete Save.d.paidRally[rallyKey(c, sn)];
-    if (sn.n === 1) Save.d.open = 0;
-    Save.store();
-  }
   // the robot drives the rest of the stage at once
   function finishStage() {
     UI.act('resume');
@@ -73,7 +67,7 @@ const Dev = (() => {
       case 'rally': finish((sn.rallies.find((r) => r.some((s) => !Save.d.best[s.id])) || [])); break;
       case 'almost': finish(sn.stages.slice(0, 20)); break;
       case 'season': finish(sn.stages); break;
-      case 'clear': clearSeason(sn); break;
+      case 'clear': Seasons.clear(sn); break;
       case 'next': finish(Seasons.latest().stages); return UI.act('newseason');
       case 'credits': Save.d.credits += 10000; Save.store(); break;
       case 'cars': for (const c of CARS) Save.d.owned[c.id] = 1; Save.store(); break;

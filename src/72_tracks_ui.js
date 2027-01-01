@@ -63,7 +63,7 @@
     typed = ''; const fresh = Tracks.keep(row); UI.show('tracks'); UI.toast(fresh ? row.name + ' added' : 'You have that track');
   }
   function shareText(v) {
-    if (v === 'season') return 'Dustline Rally: race my season of 21 stages. Code: ' + Codes.season(Seasons.cur);
+    if (v.startsWith('season ')) return 'Dustline Rally: race my season of 21 stages. Code: ' + Codes.season(Seasons.list.find((sn) => sn.n === +v.slice(7)));
     const s = STAGE_BY_ID[v], b = Save.d.best[v], where = s.name + ', ' + s.country.name;
     if (s.free === 'daily') return 'Dustline Rally daily, ' + UI.dayName(s.date) + ': ' + where + (b ? ', ' + fmtTime(b.t) + (b.medal ? ' (' + MEDAL_NAMES[b.medal].toLowerCase() + ')' : '') : '');
     return 'Dustline Rally: ' + where + '. ' + (b ? 'Beat my ' + fmtTime(b.t) + '. ' : '') + 'Code: ' + s.code;

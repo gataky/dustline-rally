@@ -99,6 +99,9 @@ input[type=text]:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 /* developer panel */
 .devs{flex-wrap:wrap}.devs>div:first-child{flex:1 1 100%}.devs .acts{width:100%}.set .btn.sm{flex:none}.devs .acts .btn{flex:1 1 auto}
 
+/* a season and its delete button */
+.scard{display:flex;gap:8px;align-items:stretch}.scard .rally{flex:1;min-width:0;width:auto}.scard .btn{flex:none;width:46px;padding:0}.scard .btn svg{width:22px;height:22px}
+
 /* rally detail */
 .rhead{overflow:hidden}.rhead .band{height:10px;display:flex}.rhead .band i{flex:1}
 .rhead .in{padding:10px 16px 14px;display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
@@ -171,7 +174,7 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 .acts{display:flex;gap:10px;flex-wrap:wrap}.acts .btn{flex:1 1 140px}
 
 /* pause / dialogs */
-.dlg{margin:auto;width:min(92vw,420px);padding:18px;display:flex;flex-direction:column;gap:10px;max-height:90%;overflow-y:auto;touch-action:pan-y}
+.dlg{margin:auto;box-sizing:border-box;width:min(92vw,458px);padding:18px;display:flex;flex-direction:column;gap:10px;max-height:90%;overflow-y:auto;touch-action:pan-y}
 .dlg h2{font-family:var(--disp);font-weight:900;font-size:46px;line-height:.9;margin:0 0 4px;text-transform:uppercase}
 .dlg p{margin:0;color:var(--mute);font-weight:500}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;font-weight:600;font-size:15px;margin:4px 0 8px}

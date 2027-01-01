@@ -9,6 +9,7 @@ const UI = (() => {
   const set = () => Save.d.set;
   const fmtCr = (n) => Math.round(n).toLocaleString('en-GB');
   const ICON_BACK = '<svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
+  const ICON_BIN = '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
   const ICON_FWD = '<svg viewBox="0 0 24 24"><path d="M9 4l9 8-9 8" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
   const flagBand = (id) => { const f = FLAGS[id]; let cols = f[0].slice(); if (f[2] != null && cols.length < 3) cols = cols.length === 1 ? [cols[0], f[2], cols[0]] : [cols[0], f[2], cols[1]]; return cols.map(c => '<i style="background:' + cssCol(c) + '"></i>').join(''); };
   const medalDot = (m) => '<span class="medal m' + (m || 0) + '"></span>';
@@ -95,10 +96,10 @@ const UI = (() => {
     rallies() {
       const sb = seasonBoard(), sn = Seasons.cur, n = Seasons.list.length, mc = medalCount(), last = sn === Seasons.latest();
       const arrow = (a, label, icon, on) => n > 1 ? '<button class="back" data-a="' + a + '" aria-label="' + label + '"' + (on ? '' : ' disabled') + '>' + icon + '</button>' : '';
-      let h = '<section class="screen">' + bar('Championship', 'title') + '<div class="scroll"><div class="wrap"><div class="seas">' + arrow('sprev', 'Previous season', ICON_BACK, sn.n > 1) +
+      let h = '<section class="screen">' + bar('Championship', 'title') + '<div class="scroll"><div class="wrap"><div class="seas">' + arrow('sprev', 'Previous season', ICON_BACK, !!Seasons.at(-1)) +
         '<button class="panel" data-a="seasons"><b>Season ' + sn.n + '</b><span>' + mc.drove + '/21 stages · ' + mc.n + (mc.n === 1 ? ' medal' : ' medals') + '</span><span class="all">All seasons</span></button>' + arrow('snext', 'Next season', ICON_FWD, !last) + '</div>' +
         (Seasons.canStart() ? startSeason('go stack') : last ? '<p class="note" style="margin:0">Finish all seven rallies to open season ' + (sn.n + 1) + ', with 21 new stages.</p>' : '') +
-        (sn.n > 1 ? '<div class="acts"><button class="btn sm" data-a="share" data-v="season">Share this season</button></div>' : '') + '<div class="rgrid">';
+        (sn.n > 1 ? '<div class="acts"><button class="btn sm" data-a="share" data-v="season ' + sn.n + '">Share this season</button></div>' : '') + '<div class="rgrid">';
       COUNTRIES.forEach((c, ci) => {
         const open = unlocked(ci), pos = rallyPos(c), b = Save.d.best;
         h += '<button class="plate rally' + (open ? '' : ' locked') + '" data-a="' + (open ? 'rally' : 'locked') + '" data-v="' + ci + '"><div class="band">' + flagBand(c.id) + '</div><div class="in"><div class="no">' + (ci + 1) + '</div><div class="nm"><b>' + c.name + '</b><span>' + c.rally + ' · ' + SURFS[SURF[c.surf]].name + '</span></div>' +
@@ -113,10 +114,15 @@ const UI = (() => {
         (Seasons.canStart() ? startSeason('go stack') : '<p class="note" style="margin:0">Pick a season to drive its stages again. Your best times and ghosts are kept for every one. Finish all seven rallies of season ' + Seasons.latest().n + ' to open the next.</p>') + '<div class="rgrid">';
       for (const sn of Seasons.list.slice().reverse()) {
         const sb = seasonBoard(sn), mc = medalCount(sn);
-        h += '<button class="plate rally" data-a="season" data-v="' + sn.n + '"><div class="in"><div class="no">' + sn.n + '</div><div class="nm"><b>Season ' + sn.n + '</b><span>' + (mc.drove ? mc.drove + '/21 stages · ' + mc.n + (mc.n === 1 ? ' medal' : ' medals') : 'Not started') + '</span></div>' +
-          '<div class="rt"><div class="pos">' + (sb.complete ? (sb.pos === 1 ? 'Champion' : 'P' + sb.pos) : sb.rallies + '/7') + '</div></div></div></button>';
+        h += '<div class="scard"><button class="plate rally" data-a="season" data-v="' + sn.n + '"><div class="in"><div class="no">' + sn.n + '</div><div class="nm"><b>Season ' + sn.n + '</b><span>' + (mc.drove ? mc.drove + '/21 stages · ' + mc.n + (mc.n === 1 ? ' medal' : ' medals') : 'Not started') + '</span></div>' +
+          '<div class="rt"><div class="pos">' + (sb.complete ? (sb.pos === 1 ? 'Champion' : 'P' + sb.pos) : sb.rallies + '/7') + '</div></div></div></button>' + (sn.n > 1 ? '<button class="btn sm" data-a="askseason" data-v="' + sn.n + '" aria-label="Delete season ' + sn.n + '">' + ICON_BIN + '</button>' : '') + '</div>';
       }
       return h + '</div></div></div></section>';
+    },
+    dropseason(n) {
+      const mc = medalCount(Seasons.list.find((q) => q.n === n));
+      return '<section class="screen"><div class="panel dlg"><h2>Delete season ' + n + '?</h2><p>' + (mc.drove ? 'Its 21 stages go for good, with your ' + (mc.drove === 1 ? 'time' : mc.drove + ' times') + ', medals and ghosts.' : 'Its 21 stages go for good. You have not driven any of them.') + ' You keep your cars and credits.</p>' +
+        '<p>To be able to get the same stages back, share the season first and save the code.</p><button class="btn go" data-a="seasons">Keep it</button><button class="btn" data-a="share" data-v="season ' + n + '">Share this season</button><button class="btn sure" data-a="dropseason" data-v="' + n + '">Delete season ' + n + '</button></div></section>';
     },
     making() {
       return '<section class="screen"><div class="panel dlg" role="status"><span class="pix" style="color:var(--hot)">21 new stages</span><h2>Season ' + (Seasons.latest().n + 1) + '</h2><p>The robot driver is trying out every road.</p><div class="lbar"><i id="mk-bar"></i></div><span class="pix" id="mk-text" style="color:var(--mute)">' + COUNTRIES[0].name + '</span></div></section>';
@@ -169,7 +175,7 @@ const UI = (() => {
     },
     pause() {
       const st = G.W.stage;
-      return '<section class="screen"><div class="panel dlg"><span class="pix" style="color:var(--hot)">' + stageTag(st) + ' ' + st.name + '</span><h2>Paused</h2><button class="btn go" data-a="resume">Resume</button><button class="btn" data-a="restart">Restart stage</button><button class="btn" data-a="settings" data-v="pause">Settings</button><button class="btn" data-a="quit">Leave stage</button>' + (Dev.on ? '<button class="btn sm" data-a="devopen">Dev</button>' : '') + '</div></section>';
+      return '<section class="screen"><div class="panel dlg"><span class="pix" style="color:var(--hot)">' + stageTag(st) + ' ' + st.name + '</span><h2>Paused</h2><button class="btn go" data-a="resume">Resume</button><button class="btn" data-a="restart">Restart stage</button><button class="btn" data-a="settings" data-v="pause">Settings</button><button class="btn" data-a="quit">Leave stage</button>' + (Dev.on ? '<button class="btn" data-a="devopen">Dev</button>' : '') + '</div></section>';
     },
     results(o) {
       const st = G.W.stage, c = st.country, mt = medalTimes(st);
@@ -214,8 +220,10 @@ const UI = (() => {
       case 'dev': Audio2.click(); Dev.act(v); break;
       case 'seasons': Audio2.click(); show('seasons'); break;
       case 'season': Audio2.click(); pickSeason(+v); break;
-      case 'sprev': Audio2.click(); pickSeason(Seasons.cur.n - 1); break;
-      case 'snext': Audio2.click(); pickSeason(Seasons.cur.n + 1); break;
+      case 'sprev': Audio2.click(); pickSeason(Seasons.at(-1).n); break;
+      case 'snext': Audio2.click(); pickSeason(Seasons.at(1).n); break;
+      case 'askseason': Audio2.click(); show('dropseason', +v); break;
+      case 'dropseason': Audio2.click(); Seasons.drop(Seasons.list.find((sn) => sn.n === +v)); curCountry = 0; show('seasons'); toast('Season ' + v + ' deleted'); break;
       case 'newseason': Audio2.click(); newSeason(); break;
       case 'rally': Audio2.click(); show('rally', v != null && v !== '' && !isNaN(+v) ? +v : curCountry); break;
       case 'locked': Audio2.deny(); toast('Finish top ' + UNLOCK_POS + ' in ' + COUNTRIES[+v - 1].name); break;
@@ -243,7 +251,7 @@ const UI = (() => {
       default: if (ACTIONS[a]) { Audio2.click(); ACTIONS[a](v, el); }
     }
   }
-  function pickSeason(n) { Seasons.cur = Seasons.list[clamp(n, 1, Seasons.list.length) - 1]; curCountry = 0; show('rallies'); }
+  function pickSeason(n) { Seasons.cur = Seasons.list.find((sn) => sn.n === n); curCountry = 0; show('rallies'); }
   async function newSeason(code) {
     if (!Seasons.canStart()) return;
     show('making');
