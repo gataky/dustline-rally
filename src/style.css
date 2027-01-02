@@ -149,7 +149,8 @@ input[type=text]:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .rhead p{margin:4px 0 0;font-weight:500;font-size:15px;max-width:44ch}
 .rhead .tag{font-family:var(--pix);font-size:10px;background:#15171c;color:var(--paper);padding:4px 7px;border-radius:2px;margin-left:auto}
 .cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
-@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.about{display:flex;flex-direction:column;gap:10px}
+@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.about{display:contents}.cols:has(.about){gap:10px}.about .carpick,.about [data-a=event]{order:-1}} /* in one column the car and rally mode come before the stages */
 .stages{display:flex;flex-direction:column;gap:10px}
 .stg{display:flex;gap:12px;padding:10px;align-items:center}
 .stg canvas{width:76px;height:76px;flex:none;background:rgba(0,0,0,.3);border-radius:3px}
