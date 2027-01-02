@@ -9,6 +9,8 @@ cd dustline-rally
 
 Open `index.html` in a browser. There is nothing to install or build. (Only the automatic tests need a package.)
 
+On a phone, a thumb anywhere near a button is enough: one lower side of the screen steers, the other has the pedals, and you can slide from the brake to the handbrake without lifting. **Settings** has bigger buttons, steering with the right thumb, and a **thumb slider** that turns a little or a lot instead of two arrows.
+
 ## Seasons
 
 Finish all seven rallies and the game can generate the next season: 21 new stages, with faster rivals up to season 5 and longer, twistier stages for a while after that. Cars and credits carry over. Every season stays in the game: open **Rallies > All seasons** to drive old ones again with their times and ghosts, or to delete one. Season 1 cannot be deleted, and the others keep their numbers.

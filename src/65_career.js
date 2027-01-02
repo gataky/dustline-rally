@@ -9,7 +9,7 @@ function defaultSave() {
   return {
     v: 1, credits: 0, owned: { pikku: 1 }, car: 'pikku', paint: {}, best: {}, paidMedal: {}, paidRally: {}, seen: {}, scoreV: 3, open: 0, seasons: [], tracks: [], day: null, daily: {},
     tune: {}, levels: {}, goals: {}, event: null, events: {}, paidEvent: {}, name: '', plain: {}, grudge: {}, school: {}, draft: null,
-    set: { vol: 0.8, music: 1, voice: 1, notes: 1, cam: 'fixed', camV: 2, auto: null, vib: 1, gfx: 1, mph: 0, ghost: 1, steer: 'buttons', assist: 1 },
+    set: { vol: 0.8, music: 1, voice: 1, notes: 1, cam: 'fixed', camV: 2, auto: null, vib: 1, gfx: 1, mph: 0, ghost: 1, steer: 'buttons', pads: 1, swap: 0, assist: 1 },
     stats: { runs: 0, dist: 0, air: 0, hits: 0, time: 0, resets: 0, drift: 0, top: 0 }, stamp: 0,
   };
 }

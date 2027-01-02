@@ -5,7 +5,7 @@ const UI = (() => {
   const U = {};
   let screen = '', touchMode = false, results = null, curCountry = 0, garageIdx = 0, garageFrom = 'title', settingsFrom = 'title', ang = 0;
   let homeCard = '', friend = null, noteIdx = 0, saidTo = -1, voiced = -1, noteKey = '', countT = 0, toastT = 0, deltaT = 0, surfT = 0, lastSurf = -1, mapBase = null, mapT = 0, lastStage = null, confirmReset = false, coach = '';
-  const keys = {}, tb = { left: 0, right: 0, brake: 0, gas: 0, hb: 0 };
+  const keys = {}, tb = { left: 0, right: 0, brake: 0, gas: 0, hb: 0, slide: 0 };
   const set = () => Save.d.set;
   const fmtCr = (n) => Math.round(n).toLocaleString('en-GB');
   const ICON_BACK = '<svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
@@ -176,6 +176,9 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Pace notes</b><span>Arrows for the corners ahead: 1 is tightest, 6 is flat</span></div>' + seg('notes', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Camera</b><span>Fixed keeps north up and leans a little with the car. Steady follows the road. Tight stays locked behind the car</span></div>' + seg('cam', [['fixed', 'Fixed'], ['chase', 'Steady'], ['tight', 'Tight']]) + '</div>' +
         '<div class="panel opt"><div><b>Auto accelerate</b><span>The car drives itself forward. You steer and brake</span></div><div class="seg">' + [[1, 'On'], [0, 'Off']].map(o => '<button data-a="set" data-k="auto" data-v="' + o[0] + '" class="' + (auto === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' +
+        (touchMode ? '<div class="panel opt wrapopt"><div><b>Steering</b><span>' + (sliding() ? 'Put a thumb down anywhere on the steering side and slide. A little turns a little' : 'Two arrows. Touch anywhere near one') + '</span></div>' + seg('steer', [['buttons', 'Arrows'], ['slide', 'Thumb slider']]) + '</div>' +
+        '<div class="panel opt wrapopt"><div><b>Button size</b><span>For the driving buttons</span></div>' + seg('pads', [[1, 'Normal'], [1.2, 'Large'], [1.4, 'Extra large']]) + '</div>' +
+        '<div class="panel opt wrapopt"><div><b>Steer with</b><span>The brakes go on the other side</span></div>' + seg('swap', [[0, 'Left thumb'], [1, 'Right thumb']]) + '</div>' : '') +
         '<div class="panel opt"><div><b>Ghost car</b><span>Race your own best run, and ghosts from friends</span></div>' + seg('ghost', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Speed in</b></div>' + seg('mph', [[0, 'km/h'], [1, 'mph']]) + '</div>' +
         '<div class="panel opt"><div><b>Vibration</b><span>On phones that support it</span></div>' + seg('vib', [[1, 'On'], [0, 'Off']]) + '</div>' +
@@ -190,7 +193,7 @@ const UI = (() => {
     help(stageId) {
       const auto = set().auto == null ? touchMode : !!set().auto;
       return '<section class="screen"><div class="panel dlg"><h2>How to drive</h2>' +
-        (touchMode ? '<div class="keys"><kbd>Left pad</kbd><span>Steer. Slide your thumb between the two arrows</span><kbd>Brake</kbd><span>Slow down. Hold when stopped to reverse</span><kbd>Handbrake</kbd><span>Kick the tail out for hairpins</span>' + (auto ? '<kbd>Gas</kbd><span>The car accelerates by itself. Change this in Settings</span>' : '<kbd>Gas</kbd><span>Accelerate</span>') + '</div>'
+        (touchMode ? '<div class="keys"><kbd>' + (set().swap ? 'Right' : 'Left') + ' thumb</kbd><span>' + (sliding() ? 'Steer. Put it down anywhere on that side and slide' : 'Steer. Touch anywhere near an arrow, and slide to the other') + '</span><kbd>Brake</kbd><span>Slow down. Hold when stopped to reverse</span><kbd>Handbrake</kbd><span>Kick the tail out for hairpins. Slide there from the brake</span>' + (auto ? '<kbd>Gas</kbd><span>The car accelerates by itself. Settings has this, bigger buttons and a thumb slider</span>' : '<kbd>Gas</kbd><span>Accelerate</span>') + '</div>'
           : '<div class="keys"><kbd>Arrows / WASD</kbd><span>Steer, accelerate, brake and reverse</span><kbd>Space</kbd><span>Handbrake, for hairpins</span><kbd>R</kbd><span>Put the car back on the road</span><kbd>C</kbd><span>Switch camera</span><kbd>Esc</kbd><span>Pause</span></div><p>A gamepad works too.</p>') +
         '<p>The cards at the top are pace notes. The number is how tight the corner is: 1 is a hairpin, 6 is nearly straight.</p><button class="btn go" data-a="go" data-v="' + stageId + '">Go</button><button class="btn" data-a="school">Driving school<small>Six short lessons</small></button></div></section>';
     },
@@ -297,6 +300,7 @@ const UI = (() => {
     $('h-unit').textContent = s.mph ? 'mph' : 'km/h';
     const auto = s.auto == null ? touchMode : !!s.auto;
     $('touch').classList.toggle('auto', auto);
+    $('touch').classList.toggle('swap', !!s.swap); $('hud').classList.toggle('swapped', !!s.swap); $('touch').classList.toggle('slide', sliding()); $('touch').style.setProperty('--k', padSize());
     $('touch').hidden = !touchMode;
     $('h-reset').hidden = !touchMode;
   }
@@ -311,7 +315,7 @@ const UI = (() => {
   function startStage(id, how) {
     how = how || {}; homeCard = how.home || null;
     const st = STAGE_BY_ID[id];
-    lastStage = st; results = null; coach = '';
+    lastStage = st; results = null; coach = ''; letGo();
     show(''); $('hud').hidden = true;
     $('l-ss').textContent = (st.free ? stageTag(st) + ' · ' + st.country.name : seasonTag(st.season) + st.country.rally + ' · SS' + (st.si + 1)) + ' · ' + kmOf(miniOf(st).len).toFixed(1) + ' km · ' + TOD_NAME[st.tod] + ' · ' + WX_NAME[st.weather];
     $('l-name').textContent = st.name; $('l-blurb').textContent = st.blurb; $('l-bar').style.width = '0'; $('loading').hidden = false;
@@ -336,7 +340,7 @@ const UI = (() => {
     loadStage(id, car, how.replay ? how.replay.paint || 0 : Save.d.paint[car] || 0, { ghost: g, friend: show2 ? friend : null, replay: how.replay, tune: how.replay || st.lesson ? null : ev ? ev.tune : Save.d.tune[car], dmg: ev ? Object.assign({}, ev.dmg) : null,
       prepare: ev ? (run) => { Rally.measure(ev); Rally.fitRun(run); } : st.lesson ? (run) => { run.watch = st.lesson.watch; } : null }).then(done);
   }
-  function pause() { if (G.state !== 'race' || G.run.state === 'done') return; G.state = 'paused'; Audio2.silence(); show('pause'); }
+  function pause() { if (G.state !== 'race' || G.run.state === 'done') return; G.state = 'paused'; letGo(); Audio2.silence(); show('pause'); }
   function resume() { if (G.state !== 'paused') return; show(''); G.state = 'race'; G.last = performance.now(); }
 
   // ----- HUD -----
@@ -450,6 +454,7 @@ const UI = (() => {
   U.readInput = (inp) => {
     const s = set(), auto = s.auto == null ? touchMode : !!s.auto;
     let steer = (keys.right || tb.right ? 1 : 0) - (keys.left || tb.left ? 1 : 0);
+    if (tb.slide && !steer) steer = Math.abs(tb.slide) < 1 && G.run ? tb.slide * (1 - 0.3 * clamp(G.run.car.speed / 260, 0, 1)) : tb.slide; // as softenSteer() does for full lock
     let brk = keys.down || tb.brake ? 1 : 0, thr = keys.up || tb.gas ? 1 : 0, hb = !!(keys.hb || tb.hb);
     if (pad.on) { if (Math.abs(pad.steer) > Math.abs(steer)) steer = clamp(pad.steer, -1, 1); thr = Math.max(thr, pad.thr); brk = Math.max(brk, pad.brk); hb = hb || pad.hb; }
     if (auto && !brk && !hb) thr = 1;
@@ -458,6 +463,54 @@ const UI = (() => {
   };
   const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'hb', ShiftLeft: 'hb', ShiftRight: 'hb' };
   const typingIn = (e) => !!e.target && e.target.tagName === 'INPUT' && e.target.type === 'text';
+  // ----- touch controls: a thumb anywhere in a zone works the nearest button there, and can slide to the next one -----
+  const PADS = { 't-left': 'left', 't-right': 'right', 't-brake': 'brake', 't-gas': 'gas', 't-hb': 'hb' }, fingers = new Map();
+  const padSize = () => clamp(+set().pads || 1, 1, 1.4), sliding = () => set().steer === 'slide';
+  const SLIDE = 54, STICKY = 8; // how far a thumb slides for full lock; how much nearer another button has to be to take over
+  const gap = (q, x, y) => Math.hypot(Math.max(q.left - x, 0, x - q.right), Math.max(q.top - y, 0, y - q.bottom));
+  function nearest(f, x, y) {
+    let best = null, d = Infinity;
+    for (const b of f.boxes) { const g = gap(b.box, x, y) - (b.id === f.on ? STICKY : 0); if (g < d) { d = g; best = b.id; } }
+    return best;
+  }
+  function slideTo(f, x) {
+    const far = SLIDE * padSize();
+    f.from = clamp(f.from, x - far, x + far); // past full lock the middle comes along, so turning back works at once
+    const v = (x - f.from) / far, a = clamp((Math.abs(v) - 0.08) / 0.92, 0, 1);
+    f.steer = sign(v) * Math.pow(a, 1.3); // gentle around the middle
+  }
+  function showPads() {
+    for (const k in tb) tb[k] = 0;
+    let slide = null;
+    for (const f of fingers.values()) if (f.boxes) tb[PADS[f.on]] = 1; else { slide = f; tb.slide = f.steer; }
+    for (const id in PADS) $(id).classList.toggle('on', !!tb[PADS[id]]);
+    const el = $('t-slide'); el.classList.toggle('on', !!slide);
+    el.style.transform = slide ? 'translate(' + (slide.from - slide.rest.x) + 'px,' + (slide.y - slide.rest.y) + 'px)' : '';
+    el.querySelector('i').style.transform = slide ? 'translateX(' + (slide.x - slide.from) + 'px)' : '';
+  }
+  function letGo() { fingers.clear(); showPads(); }
+  function bindPads() {
+    for (const zone of document.querySelectorAll('.zone')) {
+      zone.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); Audio2.init(); try { zone.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
+        const f = { x: e.clientX, y: e.clientY };
+        if (zone.id === 't-steer' && sliding()) {
+          for (const [id, o] of fingers) if (!o.boxes) fingers.delete(id); // the newest thumb steers
+          const el = $('t-slide'); el.style.transform = ''; const q = el.getBoundingClientRect(); f.rest = { x: q.left + q.width / 2, y: q.top + q.height / 2 }; f.from = f.x; f.steer = 0;
+        } else {
+          f.boxes = [...zone.querySelectorAll('.tb')].map((el) => ({ id: el.id, box: el.getBoundingClientRect() })).filter((b) => b.box.width); f.on = nearest(f, f.x, f.y);
+        }
+        fingers.set(e.pointerId, f); U.haptic(10); showPads();
+      });
+      zone.addEventListener('pointermove', (e) => {
+        const f = fingers.get(e.pointerId); if (!f) return;
+        f.x = e.clientX;
+        if (f.boxes) { const to = nearest(f, f.x, e.clientY); if (to === f.on) return; f.on = to; U.haptic(10); } else slideTo(f, f.x);
+        showPads();
+      });
+      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) zone.addEventListener(ev, (e) => { if (fingers.delete(e.pointerId)) showPads(); });
+    }
+  }
   function bindInput() {
     window.addEventListener('keydown', (e) => {
       if (typingIn(e) && e.code !== 'Escape') return;
@@ -471,7 +524,7 @@ const UI = (() => {
       Audio2.init();
     });
     window.addEventListener('keyup', (e) => { const k = KEYMAP[e.code]; if (k) keys[k] = false; });
-    window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; for (const k in tb) tb[k] = 0; });
+    window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; letGo(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.state === 'race') pause(); Audio2.suspend(true); } else Audio2.suspend(false); });
     $('ui').addEventListener('click', (e) => { const el = e.target.closest('[data-a]'); if (el && !el.disabled) act(el.dataset.a, el.dataset.v, el); });
     $('h-pause').addEventListener('click', () => { Audio2.init(); pause(); });
@@ -479,21 +532,7 @@ const UI = (() => {
     const setTouch = () => { if (!touchMode) { touchMode = true; applySettings(); } };
     window.addEventListener('touchstart', setTouch, { passive: true });
     if (window.matchMedia && matchMedia('(pointer:coarse)').matches) touchMode = true;
-    // steering pad: one thumb can slide between the two arrows
-    const steerIds = {};
-    const steerAt = (x) => { const l = $('t-left').getBoundingClientRect(), r = $('t-right').getBoundingClientRect(); const mid = (l.right + r.left) / 2; return x < mid ? 'left' : 'right'; };
-    const refreshSteer = () => { tb.left = tb.right = 0; for (const id in steerIds) tb[steerIds[id]] = 1; $('t-left').classList.toggle('on', !!tb.left); $('t-right').classList.toggle('on', !!tb.right); };
-    for (const id of ['t-left', 't-right']) {
-      const el = $(id);
-      el.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio2.init(); try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } steerIds[e.pointerId] = steerAt(e.clientX); refreshSteer(); });
-      el.addEventListener('pointermove', (e) => { if (steerIds[e.pointerId]) { steerIds[e.pointerId] = steerAt(e.clientX); refreshSteer(); } });
-      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, (e) => { delete steerIds[e.pointerId]; refreshSteer(); });
-    }
-    for (const [id, k] of [['t-brake', 'brake'], ['t-gas', 'gas'], ['t-hb', 'hb']]) {
-      const el = $(id);
-      el.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio2.init(); try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } tb[k] = 1; el.classList.add('on'); });
-      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, () => { tb[k] = 0; el.classList.remove('on'); });
-    }
+    bindPads();
     $('stage').addEventListener('contextmenu', (e) => e.preventDefault());
   }
   U.boot = () => {

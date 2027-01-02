@@ -113,8 +113,8 @@ input[type=text]:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 #h-dmg i{display:block;height:5px;background:rgba(255,255,255,.15);margin:2px 0 5px}#h-dmg b{display:block;height:100%;width:0;background:var(--good)}#h-dmg em{display:block;font-style:normal;color:var(--hot);margin-bottom:4px}
 .replaying #touch,.replaying #h-pause,.replaying #h-reset{display:none}
 .rbar{position:absolute;left:0;right:0;bottom:calc(16px + var(--sb));display:flex;justify-content:center;gap:8px;padding:0 var(--gr) 0 var(--gl);pointer-events:auto}.rbar .back{width:auto;display:inline-flex}
-@media (max-width:420px){#h-dmg{top:calc(var(--st) + 264px)}}
-@media (max-height:480px){#h-dmg{top:calc(var(--st) + 120px);padding:3px 5px 1px;line-height:1}#h-dmg em{margin-bottom:2px}#h-dmg i{height:4px;margin:1px 0 3px}}
+@media (max-width:420px){#h-dmg{right:auto;left:var(--gl);top:calc(var(--st) + 164px)}}
+@media (max-height:480px){.swapped #h-dmg{left:auto;right:var(--gr);top:calc(var(--st) + 120px)}#h-dmg{right:auto;left:var(--gl);top:calc(var(--st) + 114px);padding:3px 5px 1px;line-height:1}#h-dmg em{margin-bottom:2px}#h-dmg i{height:4px;margin:1px 0 3px}}
 
 /* driving school, grudge match, forecast */
 #h-coach{position:absolute;left:50%;top:calc(var(--st) + 96px);transform:translateX(-50%);max-width:min(74vw,420px);background:var(--sun);color:#221a00;font-weight:700;font-size:17px;line-height:1.2;text-align:center;padding:7px 13px;border-radius:3px;width:max-content;box-sizing:border-box}
@@ -260,22 +260,38 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 #h-surf{position:absolute;left:var(--gl);bottom:calc(var(--sb) + 14px);color:var(--paper);background:rgba(13,15,21,.6);padding:4px 7px;border-radius:3px}
 #toast{position:absolute;left:50%;top:44%;transform:translateX(-50%);background:var(--paper);color:#15171c;font-family:var(--disp);font-weight:900;font-size:30px;padding:5px 16px 6px;border-radius:3px;text-transform:uppercase;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s}
 #toast.on{opacity:1}
-/* touch pads */
-#touch{position:absolute;inset:0;pointer-events:none}
-.tb{position:absolute;pointer-events:auto;width:86px;height:86px;border-radius:50%;background:rgba(13,15,21,.42);border:2px solid rgba(255,255,255,.4);display:grid;place-items:center;box-sizing:border-box;touch-action:none}
-.tb svg{width:34px;height:34px;opacity:.9}
-.tb.on{background:rgba(255,90,31,.6);border-color:#fff}
-.tb span{font-family:var(--pix);font-size:10px;text-transform:uppercase}
-#t-left{left:calc(var(--gl) + 2px);bottom:calc(var(--sb) + 30px)}
-#t-right{left:calc(var(--gl) + 100px);bottom:calc(var(--sb) + 30px)}
-#t-gas{right:calc(var(--gr) + 2px);bottom:calc(var(--sb) + 30px)}
-#t-brake{right:calc(var(--gr) + 100px);bottom:calc(var(--sb) + 30px)}
-#t-hb{right:calc(var(--gr) + 108px);bottom:calc(var(--sb) + 128px);width:70px;height:70px}
+/* touch controls. The two zones take the touches: a thumb anywhere in one works the nearest button, so the buttons only show
+   where things are. --k is the size from Settings, --sw the width of the steering side, --ps and --pp the gap to the edge. */
+#touch{--k:1;--low:30px;--sw:50vw;--ps:var(--gl);--pp:var(--gr);--aw:calc((var(--sw) - var(--ps) - 18px)/2);--pw:calc(100vw - var(--sw) - var(--pp) - 10px);
+  --a:calc(96px*var(--k));--b:calc(92px*var(--k));--h:calc(86px*var(--k));position:absolute;inset:0;pointer-events:none}
+#touch.auto{--sw:58vw;--b:min(calc(108px*var(--k)),25vh);--h:min(calc(92px*var(--k)),19vh)}
+#touch.swap{--ps:var(--gr);--pp:var(--gl)}
+.zone{position:absolute;bottom:0;top:max(calc(var(--st) + 170px),42%);pointer-events:auto;touch-action:none}
+#t-steer{left:0;width:var(--sw);display:flex;gap:12px;align-items:flex-end;box-sizing:border-box;padding:0 var(--ps) calc(var(--sb) + var(--low))}
+#t-pedals{right:0;width:calc(100% - var(--sw))}
+.swap #t-steer{left:auto;right:0;justify-content:flex-end}
+.swap #t-pedals{right:auto;left:0;direction:rtl}
+.tb{flex:none;pointer-events:none;border-radius:999px;background:rgba(13,15,21,.46);border:2px solid rgba(255,255,255,.5);display:grid;place-items:center;box-sizing:border-box;transition:transform .08s}
+.tb svg{width:40%;max-height:40%;opacity:.9}
+.tb span{font-family:var(--pix);font-size:11px;text-transform:uppercase;text-align:center;direction:ltr}
+.tb.on,#t-slide.on i{background:rgba(255,90,31,.85);border-color:#fff;box-shadow:0 0 0 9px rgba(255,90,31,.35)} /* wide enough to show around a thumb */
+.tb.on{transform:scale(1.08)}
+#t-left,#t-right{width:min(var(--a),var(--aw));height:var(--a)}
+#t-pedals .tb{position:absolute}
+/* gas in the corner, brake beside it, handbrake above the brake. With automatic gas the brake has the corner */
+#t-gas,#t-brake{--w:min(var(--b),calc((var(--pw) - 12px)/2));width:var(--w);height:var(--b);bottom:calc(var(--sb) + var(--low));inset-inline-end:var(--pp)}
+#t-brake{inset-inline-end:calc(var(--pp) + var(--w) + 12px)}
+#t-hb{width:min(var(--h),var(--pw));height:var(--h);bottom:calc(var(--sb) + var(--low) + var(--b) + 14px);inset-inline-end:calc(var(--pp) + min(var(--b)*.5 + 6px,var(--pw)*.25 + 3px,var(--pw) - min(var(--h),var(--pw))))}
 #touch.auto #t-gas{display:none}
-#touch.auto #t-brake{right:calc(var(--gr) + 2px);width:96px;height:96px}
-#touch.auto #t-hb{right:calc(var(--gr) + 15px);bottom:calc(var(--sb) + 138px)}
-@media (max-height:480px){.tb{width:76px;height:76px}#t-right{left:calc(var(--gl) + 88px)}#t-brake{right:calc(var(--gr) + 88px);bottom:calc(var(--sb) + 18px)}#t-gas,#t-left,#t-right{bottom:calc(var(--sb) + 18px)}#t-hb{right:calc(var(--gr) + 94px);bottom:calc(var(--sb) + 104px);width:64px;height:64px}#touch.auto #t-brake{width:84px;height:84px;bottom:calc(var(--sb) + 18px)}#touch.auto #t-hb{right:calc(var(--gr) + 12px);bottom:calc(var(--sb) + 112px)}#h-map{display:none}}
-@media (max-width:420px){#touch:not(.auto) .tb{width:78px;height:78px}#touch:not(.auto) #t-right{left:calc(var(--gl) + 84px)}#touch:not(.auto) #t-brake{right:calc(var(--gr) + 86px)}#touch:not(.auto) #t-hb{right:calc(var(--gr) + 92px);bottom:calc(var(--sb) + 118px);width:66px;height:66px}}
+#touch.auto #t-brake{--w:min(var(--b),var(--pw));inset-inline-end:var(--pp)}
+#touch.auto #t-hb{inset-inline-end:calc(var(--pp) + (min(var(--b),var(--pw)) - min(var(--h),var(--pw)))/2)}
+#t-slide{display:none;position:relative;pointer-events:none;height:calc(76px*var(--k));width:min(calc(200px*var(--k)),calc(var(--sw) - var(--ps) - 8px));flex:none;box-sizing:border-box;border-radius:999px;background:rgba(13,15,21,.46);border:2px solid rgba(255,255,255,.5);align-items:center;justify-content:space-between;padding:0 10px}
+#t-slide svg{width:24px;height:24px;opacity:.8}
+#t-slide i{position:absolute;left:50%;top:50%;width:calc(56px*var(--k));height:calc(56px*var(--k));margin:calc(-28px*var(--k)) 0 0 calc(-28px*var(--k));border-radius:50%;background:rgba(255,255,255,.35);border:2px solid #fff;box-sizing:border-box}
+#touch.slide #t-slide{display:flex}#touch.slide #t-left,#touch.slide #t-right{display:none}
+/* a phone on its side: little height, much width, so with automatic gas the handbrake goes beside the brake, a little higher */
+@media (max-height:480px){#touch,#touch.auto{--low:16px;--sw:50vw}#touch{--a:min(calc(96px*var(--k)),36vh);--b:min(calc(88px*var(--k)),27vh);--h:min(calc(80px*var(--k)),22vh)}#touch.auto{--b:min(calc(104px*var(--k)),35vh);--h:min(calc(88px*var(--k)),30vh)}
+  .zone{top:calc(var(--st) + 124px)}#touch.auto #t-hb{bottom:calc(var(--sb) + var(--low) + var(--b)*.35);inset-inline-end:calc(var(--pp) + var(--b) + 14px)}#h-map{display:none}}
 @media (max-width:420px){#h-time,#h-speed{font-size:34px}.pn{font-size:28px}.pn svg{width:36px;height:36px}#h-notes{top:calc(var(--st) + 112px)}#h-reset{right:auto;left:var(--gl);top:calc(var(--st) + 112px);height:40px}#h-map{top:calc(var(--st) + 172px)}}
 @media (max-height:480px) and (orientation:landscape){#s-title{flex-direction:row;align-items:flex-end;gap:20px}.logo{padding-top:16px;padding-bottom:calc(18px + var(--sb));flex:1;min-width:0;align-self:flex-start}.logo h1{font-size:clamp(56px,30vh,120px)}.logo .dust i:nth-child(1){width:90px}.logo p{font-size:14px;margin-top:8px}.tmenu{max-width:360px;padding-left:0}.tmenu .btn.go{font-size:28px;min-height:58px}.rtime .big{font-size:56px}.rtime{padding:8px 14px 10px}}
 @media (prefers-reduced-motion:reduce){#h-count.pop{animation:none}}

@@ -18,11 +18,16 @@
     <div id="h-coach" role="status" hidden></div>
     <div id="h-dmg" class="pix" hidden><em>Damage</em><span>Engine</span><i><b></b></i><span>Steering</span><i><b></b></i><span>Tyres</span><i><b></b></i></div>
     <div id="touch" hidden>
-      <button class="tb" id="t-left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8z" fill="currentColor"/></svg></button>
-      <button class="tb" id="t-right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M9 4l9 8-9 8z" fill="currentColor"/></svg></button>
-      <button class="tb" id="t-brake" aria-label="Brake"><span>Brake</span></button>
-      <button class="tb" id="t-gas" aria-label="Accelerate"><span>Gas</span></button>
-      <button class="tb" id="t-hb" aria-label="Handbrake"><span>Hand<br>brake</span></button>
+      <div class="zone" id="t-steer">
+        <div class="tb" id="t-left"><svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8z" fill="currentColor"/></svg></div>
+        <div class="tb" id="t-right"><svg viewBox="0 0 24 24"><path d="M9 4l9 8-9 8z" fill="currentColor"/></svg></div>
+        <div id="t-slide"><svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8z" fill="currentColor"/></svg><i></i><svg viewBox="0 0 24 24"><path d="M9 4l9 8-9 8z" fill="currentColor"/></svg></div>
+      </div>
+      <div class="zone" id="t-pedals">
+        <div class="tb" id="t-brake"><span>Brake</span></div>
+        <div class="tb" id="t-gas"><span>Gas</span></div>
+        <div class="tb" id="t-hb"><span>Hand<br>brake</span></div>
+      </div>
     </div>
   </div>
   <div id="ui"></div>
